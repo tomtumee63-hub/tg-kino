@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TG КИНО СУВАГ</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0b0b0f;color:#f3f4f6;font-family:system-ui,-apple-system,sans-serif;padding-bottom:76px}
+  .hide{display:none!important}
+  button,input,select{font-family:inherit}
+  button{cursor:pointer}
+
+  header{position:sticky;top:0;z-index:20;background:#111118;border-bottom:1px solid #262636;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;padding:0;text-align:left}
+  .logo{width:34px;height:34px;border-radius:9px;background:#f5b700;color:#000;font-weight:900;display:flex;align-items:center;justify-content:center}
+  .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .gold{background:#f5b700;color:#000;border:0;border-radius:9px;padding:8px 12px;font-weight:800;font-size:12px}
+  .dark{background:#1c1c27;color:#e4e4e7;border:1px solid #2e2e40;border-radius:9px;padding:8px 12px;font-weight:700;font-size:12px}
+  .del{background:#7f1d1d;color:#fecaca;border:1px solid #b91c1c;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:700}
+
+  .wrap{max-width:1160px;margin:0 auto;padding:14px}
+  .hero{position:relative;border:1px solid #262636;border-radius:16px;overflow:hidden;background:#14141e;margin-bottom:16px}
+  .hero img{width:100%;height:230px;object-fit:cover;opacity:.55;display:block}
+  @media(min-width:640px){.hero img{height:330px}}
+  .hero-b{position:relative;padding:16px;margin-top:-65px;background:linear-gradient(to top,#0b0b0f 30%,transparent)}
+  @media(min-width:640px){.hero-b{position:absolute;left:0;right:0;bottom:0;margin-top:0;padding:22px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}}
+  .hero h1{margin:6px 0 4px;font-size:24px;color:#fff}
+  .hero p{margin:0;font-size:13px;color:#d4d4d8}
+
+  .bar{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+  .pill{background:#1c1c27;color:#e4e4e7;border:0;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700}
+  .pill.active{background:#f5b700;color:#000}
+  .search{background:#14141e;color:#fff;border:1px solid #2a2a3c;border-radius:9px;padding:8px 11px;font-size:13px;min-width:210px}
+
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  @media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(min-width:900px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+  .card{background:#14141e;border:1px solid #262636;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .poster{aspect-ratio:2/3;background:#09090d;position:relative}
+  .poster img{width:100%;height:100%;object-fit:cover;display:block}
+  .tag{position:absolute;top:7px;left:7px;background:rgba(0,0,0,.78);color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px}
+  .tag.vip{left:auto;right:7px;background:#f5b700;color:#000;font-weight:900}
+  .cb{padding:10px}
+  .ct{margin:0 0 4px;font-size:13px;font-weight:700;color:#fff}
+  .cm{margin:0;font-size:11px;color:#a1a1aa}
+  .empty{grid-column:1/-1;background:#14141e;border:1px solid #262636;border-radius:12px;padding:32px;text-align:center;color:#a1a1aa;font-size:13px}
+
+  .panel{background:#14141e;border:1px solid #262636;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px}
+  .box{background:#1b1b26;border:1px solid #2b2b3d;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .box.over{border-color:#f5b700;background:#242014}
+  .row2{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:640px){.row2{grid-template-columns:1fr 1fr}}
+  .inp{width:100%;background:#0c0c12;color:#fff;border:1px solid #2e2e42;border-radius:9px;padding:8px 10px;font-size:13px}
+  .lbl{display:block;font-size:11px;color:#a1a1aa;margin-bottom:3px}
+  .list{background:#12121a;border:1px solid #262636;border-radius:10px;max-height:200px;overflow:auto}
+  .item{padding:9px 11px;border-bottom:1px solid #222230;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+  .item:last-child{border-bottom:0}
+
+  .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:14px}
+  .mbox{width:100%;max-width:420px;background:#14141e;border:1px solid #2e2e42;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .mbox.wide{max-width:780px;padding:0;overflow:hidden}
+  .mhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .err{background:#7f1d1d;color:#fecaca;border-radius:8px;padding:8px;font-size:12px}
+  .player{aspect-ratio:16/9;background:#000}
+  .player iframe,.player video{width:100%;height:100%;border:0;display:block}
+  .toast{position:fixed;right:14px;bottom:18px;z-index:60;background:#1e1e2b;color:#fff;border:1px solid #f5b700;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="row">
+    <button type="button" class="brand" id="goHome">
+      <div class="logo">&#9654;</div>
+      <div>
+        <div style="font-weight:800;font-size:14px">TG КИНО СУВАГ</div>
+        <div style="font-size:11px;color:#a1a1aa">720p / 1080p</div>
+      </div>
+    </button>
+    <button type="button" class="dark" id="navAll">Нүүр</button>
+    <button type="button" class="dark" id="navMovie">Бүтэн кино</button>
+    <button type="button" class="dark" id="navSeries">Цуврал</button>
+    <button type="button" class="dark" id="navShort">Богино драма</button>
+    <button type="button" class="gold hide" id="topAdmin">Админ</button>
+  </div>
+
+  <div class="row">
+    <span id="userBadge" style="font-size:12px;color:#f5b700;font-weight:700"></span>
+    <button type="button" class="gold" id="openAuth">Нэвтрэх</button>
+    <button type="button" class="dark hide" id="logoutBtn">Гарах</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero" id="heroSec">
+    <img id="heroImg" src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1400&q=80" alt="Hero">
+    <div class="hero-b">
+      <div>
+        <span style="background:#f5b700;color:#000;font-size:10px;font-weight:900;padding:3px 7px;border-radius:5px">TG КИНО СУВАГ</span>
+        <h1>TG КИНО СУВАГ</h1>
+        <p>720p болон 1080p чанартай кино, цуврал, богино драма.</p>
+      </div>
+      <div class="row">
+        <button type="button" class="gold" id="openCode">Эрхийн код</button>
+        <button type="button" class="dark" id="openInstall">App суулгах</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="bar" id="barSec">
+    <div class="row">
+      <button type="button" class="pill active" data-c="all">Бүгд</button>
+      <button type="button" class="pill" data-c="short">Богино драма</button>
+      <button type="button" class="pill" data-c="movie">Бүтэн кино</button>
+      <button type="button" class="pill" data-c="series">Цуврал</button>
+    </div>
+    <input type="search" class="search" id="searchInp" placeholder="Кино, цуврал хайх...">
+  </section>
+
+  <section id="catSec">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 style="margin:0;font-size:16px">Контентууд</h2>
+      <span id="cntTxt" style="font-size:12px;color:#a1a1aa"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="panel hide" id="adminSec">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #262636;padding-bottom:10px">
+      <strong style="font-size:16px;color:#f5b700">АДМИН УДИРДЛАГА</strong>
+      <button type="button" class="dark" id="backHome">Нүүр рүү буцах</button>
+    </div>
+
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong style="font-size:13px;color:#f5b700">Firebase Database Sync</strong>
+        <div class="row">
+          <button type="button" class="gold" id="pushFb">Firebase-д хадгалах</button>
+          <button type="button" class="dark" id="pullFb">Firebase-ээс татах</button>
+        </div>
+      </div>
+      <div>
+        <label class="lbl" for="fbUrl">Firebase Realtime DB URL</label>
+        <input type="url" class="inp" id="fbUrl" value="https://tg-kino-suvag-default-rtdb.firebaseio.com/tgkino.json">
+      </div>
+      <div id="fbMsg" style="font-size:11px;color:#a1a1aa"></div>
+    </div>
+
+    <div class="row2">
+      <div class="box" id="dropZone">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong style="font-size:13px">Кино нэмэх (Чирэх / Хуулах)</strong>
+          <button type="button" class="dark" id="detectBtn">Нэр &amp; Зураг таних</button>
+        </div>
+        <div style="border:1px dashed #3a3a52;border-radius:8px;padding:8px;font-size:11px;color:#a1a1aa;text-align:center">
+          Видео холбоос эсвэл файлыг энд чирж тавьж болно
+        </div>
+        <div>
+          <label class="lbl" for="mUrl">Видео / YouTube холбоос</label>
+          <input type="url" class="inp" id="mUrl" placeholder="https://...">
+        </div>
+        <div>
+          <label class="lbl" for="mTitle">Киноны нэр</label>
+          <input type="text" class="inp" id="mTitle" placeholder="Киноны нэр">
+        </div>
+        <div class="row2">
+          <div>
+            <label class="lbl" for="mType">Төрөл</label>
+            <select class="inp" id="mType">
+              <option value="short">Богино драма</option>
+              <option value="movie">Бүтэн кино</option>
+              <option value="series">Цуврал</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl" for="mMeta">Чанар / Анги</label>
+            <input type="text" class="inp" id="mMeta" placeholder="1080p">
+          </div>
+        </div>
+        <div>
+          <label class="lbl" for="mPoster">Зургийн холбоос (Poster URL)</label>
+          <input type="url" class="inp" id="mPoster" placeholder="https://...">
+        </div>
+        <label style="font-size:12px;display:flex;align-items:center;gap:6px">
+          <input type="checkbox" id="mVip" checked> Сарын эрхтэй хэрэглэгчид үзэх
+        </label>
+        <button type="button" class="gold" id="addMovie">+ Кино хадгалах</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="box">
+          <strong style="font-size:13px">Төлбөр &amp; Эрх олгох</strong>
+          <div class="row2">
+            <div>
+              <label class="lbl" for="pEmail">Хэрэглэгчийн Имэйл</label>
+              <input type="email" class="inp" id="pEmail" placeholder="user@example.com">
+            </div>
+            <div>
+              <label class="lbl" for="pMonths">Хугацаа (сар)</label>
+              <select class="inp" id="pMonths">
+                <option value="1">1 сар</option>
+                <option value="3">3 сар</option>
+                <option value="6">6 сар</option>
+                <option value="12">12 сар</option>
+              </select>
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label class="lbl" for="pAmt">Төлбөр</label>
+              <input type="text" class="inp" id="pAmt" placeholder="жнь: $1 эсвэл 3500₮">
+            </div>
+            <div>
+              <label class="lbl" for="pNote">Тэмдэглэл</label>
+              <input type="text" class="inp" id="pNote" placeholder="Тэмдэглэл">
+            </div>
+          </div>
+          <button type="button" class="gold" id="savePay">Төлбөр бүртгэж эрх сунгах</button>
+          <div class="list" id="payList"></div>
+        </div>
+
+        <div class="box">
+          <strong style="font-size:13px">Арын том зураг солих</strong>
+          <input type="text" class="inp" id="heroUrl" placeholder="Зургийн холбоос (https://...)">
+          <div class="row">
+            <label class="dark" for="heroFile">Зураг сонгох</label>
+            <input type="file" accept="image/*" id="heroFile" class="hide">
+            <button type="button" class="gold" id="saveHero">Зураг тавих</button>
+            <button type="button" class="dark" id="resetHero">Анхны зураг</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div>
+        <strong style="font-size:13px;display:block;margin-bottom:6px">Хэрэглэгчид</strong>
+        <div class="list" id="userList"></div>
+      </div>
+      <div>
+        <strong style="font-size:13px;display:block;margin-bottom:6px">Кинонууд (Устгах)</strong>
+        <div class="list" id="movieAdminList"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal hide" id="authModal">
+  <div class="mbox">
+    <div class="mhead">
+      <strong style="font-size:16px">Нэвтрэх / Бүртгүүлэх</strong>
+      <button type="button" class="dark" id="closeAuth">&times;</button>
+    </div>
+    <div class="row">
+      <button type="button" class="gold" id="tabLogin">Нэвтрэх</button>
+      <button type="button" class="dark" id="tabReg">Бүртгүүлэх</button>
+    </div>
+    <div>
+      <label class="lbl" for="authUser">Имэйл эсвэл Админ нэр</label>
+      <input type="text" class="inp" id="authUser" autocomplete="username">
+    </div>
+    <div>
+      <label class="lbl" for="authPass">Нууц үг</label>
+      <input type="password" class="inp" id="authPass" autocomplete="current-password">
+    </div>
+    <div class="err hide" id="authErr"></div>
+    <button type="button" class="gold" id="authSubmit">Баталгаажуулах</button>
+  </div>
+</div>
+
+<!-- CODE MODAL -->
+<div class="modal hide" id="codeModal">
+  <div class="mbox">
+    <div class="mhead">
+      <strong style="font-size:16px">Сарын эрх шалгах</strong>
+      <button type="button" class="dark" id="closeCode">&times;</button>
+    </div>
+    <div class="box" id="codeTxt" style="font-size:12px"></div>
+    <button type="button" class="gold" id="codeReg">Бүртгүүлэх / Нэвтрэх</button>
+  </div>
+</div>
+
+<!-- INSTALL MODAL -->
+<div class="modal hide" id="installModal">
+  <div class="mbox">
+    <div class="mhead">
+      <strong style="font-size:16px">App суулгах</strong>
+      <button type="button" class="dark" id="closeInstall">&times;</button>
+    </div>
+    <p style="margin:0;font-size:12px;color:#d4d4d8">iPhone дээр Share &rarr; Add to Home Screen, Android дээр цэснээс Add to Home screen дарж суулгана.</p>
+  </div>
+</div>
+
+<!-- PLAYER MODAL -->
+<div class="modal hide" id="playerModal">
+  <div class="mbox wide">
+    <div class="mhead" style="padding:10px 14px;background:#1b1b26;border-bottom:1px solid #2b2b3d">
+      <div>
+        <div id="pTitle" style="font-weight:800;font-size:13px"></div>
+        <div id="pMeta" style="font-size:11px;color:#a1a1aa"></div>
+      </div>
+      <button type="button" class="dark" id="closePlayer">Хаах &times;</button>
+    </div>
+    <div class="player">
+      <iframe id="ytFrame" class="hide" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      <video id="vidEl" controls playsinline></video>
+    </div>
+  </div>
+</div>
+
+<div class="toast hide" id="toast"></div>
+
+<script>
+(function(){
+  var ADMIN_U = "Chuluut77";
+  var ADMIN_P = "Megan0918$";
+  var DEF_HERO = "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1400&q=80";
+  var DEF_FB = "https://tg-kino-suvag-default-rtdb.firebaseio.com/tgkino.json";
+  var DEF_POSTER = "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=700&q=75";
+
+  var mode = "login";
+  var cat = "all";
+  var tab = "home";
+  var session = null;
+  var users = {};
+  var movies = [];
+  var pays = [];
+  var heroImg = DEF_HERO;
+  var fbUrl = DEF_FB;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function load(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(_){ return d; } }
+  function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} }
+
+  function toast(m){
+    var t = $("toast");
+    t.textContent = m;
+    t.classList.remove("hide");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.add("hide"); }, 2500);
+  }
+
+  function isAdmin(){ return !!(session && session.role === "admin"); }
+  function hasSub(){
+    if(!session) return false;
+    if(session.role === "admin") return true;
+    return !!(session.exp && new Date(session.exp).getTime() > Date.now());
+  }
+
+  function ytId(u){
+    var m = String(u||"").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/);
+    return m ? m[1] : "";
+  }
+
+  function guessTitle(u){
+    var y = ytId(u);
+    if(y) return "YouTube (" + y + ")";
+    try{
+      var p = decodeURIComponent(String(u||"").split("?")[0].split("/").pop() || "");
+      return p.replace(/\.(mp4|m3u8|webm|mkv|mov)$/i,"").replace(/[_-]+/g," ").trim();
+    }catch(_){ return ""; }
+  }
+
+  function guessPoster(u){
+    var y = ytId(u);
+    return y ? ("https://img.youtube.com/vi/" + y + "/hqdefault.jpg") : DEF_POSTER;
+  }
+
+  function refreshHeader(){
+    var logged = !!session;
+    $("openAuth").classList.toggle("hide", logged);
+    $("logoutBtn").classList.toggle("hide", !logged);
+    $("topAdmin").classList.toggle("hide", !isAdmin());
+    $("userBadge").textContent = logged ? ((session.name || session.email) + (hasSub() ? " [VIP]" : "")) : "";
+  }
+
+  function renderGrid(){
+    var q = ($("searchInp").value || "").trim().toLowerCase();
+    var list = movies.filter(function(m){
+      var cOk = (cat === "all" || m.c === cat);
+      var qOk = (!q || String(m.t||"").toLowerCase().indexOf(q) > -1);
+      return cOk && qOk;
+    });
+    $("cntTxt").textContent = list.length + " кино";
+    if(!list.length){
+      $("grid").innerHTML = '<div class="empty">Кино байхгүй байна. Админаар нэвтэрч кино нэмнэ үү.</div>';
+      return;
+    }
+    var sub = hasSub();
+    $("grid").innerHTML = list.map(function(m){
+      var lock = m.v && !sub;
+      return '<div class="card" data-id="' + esc(m.i) + '">' +
+        '<div class="poster">' +
+          '<img src="' + esc(m.p || DEF_POSTER) + '" alt="' + esc(m.t) + '" style="' + (lock ? "opacity:.6" : "") + '">' +
+          '<span class="tag">' + (m.c==="movie"?"Бүтэн кино":m.c==="series"?"Цуврал":"Богино драма") + '</span>' +
+          (m.v ? '<span class="tag vip">VIP</span>' : '') +
+        '</div>' +
+        '<div class="cb"><div class="ct">' + esc(m.t) + '</div><div class="cm">' + esc(m.m||"") + '</div></div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function renderAdminLists(){
+    $("movieAdminList").innerHTML = movies.length ? movies.map(function(m){
+      return '<div class="item"><span>' + esc(m.t) + '</span><button type="button" class="del" data-del="' + esc(m.i) + '">Устгах</button></div>';
+    }).join("") : '<div class="item" style="color:#a1a1aa">Кино байхгүй</div>';
+
+    var uKeys = Object.keys(users);
+    $("userList").innerHTML = uKeys.length ? uKeys.map(function(k){
+      var u = users[k];
+      return '<div class="item"><span>' + esc(u.email) + '</span><span style="color:#a1a1aa">' + (u.exp ? ("VIP: " + u.exp.slice(0,10)) : "Энгийн") + '</span></div>';
+    }).join("") : '<div class="item" style="color:#a1a1aa">Хэрэглэгч байхгүй</div>';
+
+    $("payList").innerHTML = pays.length ? pays.map(function(p){
+      return '<div class="item"><span>' + esc(p.e) + ' (' + p.mo + ' сар)</span><span style="color:#f5b700">' + esc(p.amt) + '</span></div>';
+    }).join("") : '<div class="item" style="color:#a1a1aa">Төлбөр байхгүй</div>';
+  }
+
+  function showTab(nextTab){
+    if(nextTab === "admin" && !isAdmin()){
+      openAuth("login");
+      return;
+    }
+    tab = nextTab;
+    var isAdm = (tab === "admin");
+    $("adminSec").classList.toggle("hide", !isAdm);
+    $("heroSec").classList.toggle("hide", isAdm);
+    $("barSec").classList.toggle("hide", isAdm);
+    $("catSec").classList.toggle("hide", isAdm);
+    if(isAdm){
+      $("fbUrl").value = fbUrl;
+      $("heroUrl").value = heroImg.indexOf("data:")===0 ? "" : heroImg;
+      renderAdminLists();
+    }else{
+      renderGrid();
+    }
+  }
+
+  function setCat(nextCat){
+    cat = nextCat;
+    var pills = document.querySelectorAll(".pill");
+    for(var i=0;i<pills.length;i++){
+      pills[i].classList.toggle("active
