@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>TG КИНО СУВАГ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    html, body { background:#0b0b0f; color:#fff; margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    .glass { background:rgba(20,20,28,0.92); backdrop-filter:blur(12px); }
+    .no-scroll::-webkit-scrollbar { display:none; }
+  </style>
+</head>
+<body class="pb-20 md:pb-6">
+  <header class="sticky top-0 z-40 glass border-b border-white/10 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2 cursor-pointer" onclick="goHome()">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 to-yellow-300 text-black font-black flex items-center justify-center">&#9654;</div>
+      <span class="font-bold text-sm md:text-base tracking-wide">TG <span class="text-amber-400">КИНО СУВАГ</span></span>
+    </div>
+    <div class="hidden md:flex items-center gap-5 text-sm text-gray-300">
+      <button onclick="goHome(); filterMovies('all')" class="hover:text-white">Нүүр</button>
+      <button onclick="goHome(); filterMovies('movie')" class="hover:text-white">Бүтэн кино</button>
+      <button onclick="goHome(); filterMovies('series')" class="hover:text-white">Цуврал</button>
+      <button onclick="goHome(); filterMovies('short')" class="hover:text-white">Богино драма</button>
+      <button id="pcAdminBtn" onclick="openAdmin()" class="hidden text-amber-400 font-semibold">Админ</button>
+    </div>
+    <div id="topAuthBox">
+      <button onclick="openAuth()" class="bg-amber-400 text-black text-xs font-bold px-3.5 py-2 rounded-full">Нэвтрэх</button>
+    </div>
+  </header>
+
+  <main id="homeView" class="max-w-5xl mx-auto px-4 pt-4 space-y-5">
+    <div id="userStatusBar" class="hidden bg-[#15151e] border border-white/10 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div>
+        <span class="text-gray-400">Имэйл:</span> <b id="stUser"></b> &bull;
+        <span class="text-gray-400">ID:</span> <b id="stCode" class="text-amber-400"></b>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="stVipBadge" class="px-2.5 py-1 rounded-full font-bold"></span>
+        <button onclick="openCodeModal()" class="bg-amber-400 text-black px-2.5 py-1 rounded-lg font-bold">Код оруулах</button>
+      </div>
+    </div>
+
+    <div class="relative rounded-2xl overflow-hidden border border-white/10 h-60 md:h-80 flex flex-col justify-end p-5"
+         style="background: linear-gradient(to top, #0b0b0f 15%, rgba(11,11,15,0.2) 65%, rgba(11,11,15,0.35) 100%), #14141f;">
+      <span class="w-fit bg-amber-400 text-black text-[11px] font-extrabold px-2.5 py-0.5 rounded mb-2">TG КИНО СУВАГ</span>
+      <h1 class="text-xl md:text-3xl font-extrabold">TG КИНО СУВАГ</h1>
+      <p class="text-xs text-gray-300 max-w-lg mt-1">720p болон 1080p чанартай кино, цуврал, богино драма.</p>
+    </div>
+
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex gap-2 overflow-x-auto no-scroll">
+        <button onclick="filterMovies('all')" class="bg-amber-400 text-black text-xs font-bold px-3.5 py-1.5 rounded-full shrink-0">Бүгд</button>
+        <button onclick="filterMovies('short')" class="bg-white/10 text-gray-200 text-xs font-semibold px-3.5 py-1.5 rounded-full shrink-0">Богино драма</button>
+        <button onclick="filterMovies('movie')" class="bg-white/10 text-gray-200 text-xs font-semibold px-3.5 py-1.5 rounded-full shrink-0">Бүтэн кино</button>
+        <button onclick="filterMovies('series')" class="bg-white/10 text-gray-200 text-xs font-semibold px-3.5 py-1.5 rounded-full shrink-0">Цуврал</button>
+      </div>
+      <span id="autoSyncBadge" class="text-[11px] text-emerald-400 shrink-0">Автомат танилт бэлэн</span>
+    </div>
+
+    <div id="moviesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5"></div>
+    <div id="emptyMoviesMsg" class="hidden text-center py-12 text-xs text-gray-400 bg-[#15151e] border border-white/10 rounded-2xl">
+      Одоогоор кино нэмэгдээгүй байна. Эх сурвалжаа тохируулж автоматаар татах эсвэл шинэ кино нэмнэ үү.
+    </div>
+  </main>
+
+  <section id="adminView" class="hidden max-w-3xl mx-auto px-4 pt-5 space-y-5">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-bold text-amber-400">Админ самбар — TG КИНО СУВАГ</h2>
+      <button onclick="goHome()" class="text-xs bg-white/10 px-3 py-1.5 rounded-lg">&larr; Буцах</button>
+    </div>
+
+    <div class="bg-[#15151e] border border-amber-400/30 rounded-2xl p-4 space-y-3 text-sm">
+      <h3 class="font-bold text-amber-400">Эрхийн код үүсгэх &amp; Имэйлээр илгээх</h3>
+      <p class="text-[11px] text-gray-400">
+        Имэйлд ирсэн хүсэлт/төлбөрийг хараад тухайн хэрэглэгчийн имэйлийг бичиж код үүсгэнэ.
+      </p>
+      <input id="invEmailInput" type="email" placeholder="Хэрэглэгчийн имэйл хаяг (жишээ: user@gmail.com)" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="invCodeInput" type="text" placeholder="Код (хоосон бол автоматаар)" class="bg-black/40 border border-white/15 rounded-xl px-3 py-2" />
+        <input id="invDaysInput" type="number" value="30" min="1" placeholder="Хэдэн хоног" class="bg-black/40 border border-white/15 rounded-xl px-3 py-2" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="createInviteCode(false)" class="bg-white/15 font-bold py-2.5 rounded-xl text-xs">Зөвхөн код үүсгэх</button>
+        <button onclick="createInviteCode(true)" class="bg-amber-400 text-black font-bold py-2.5 rounded-xl text-xs">Үүсгээд имэйлээр явуулах</button>
+      </div>
+      <div id="inviteCodesList" class="space-y-1.5 text-xs pt-2"></div>
+    </div>
+
+    <div class="bg-[#15151e] border border-white/10 rounded-2xl p-4 space-y-3 text-sm">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-bold">Бааз, Автомат танилт &amp; Имэйл тохиргоо</h3>
+        <span id="dbModeBadge" class="text-[11px] px-2 py-0.5 rounded bg-white/10 text-gray-300"></span>
+      </div>
+      <input id="dbUrlInput" type="text" placeholder="Supabase URL (жишээ: https://xxxx.supabase.co)" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs" />
+      <input id="dbKeyInput" type="password" placeholder="Supabase anon public key" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs" />
+      <input id="ytSourceInput" type="text" placeholder="YouTube Channel ID (UC...) эсвэл Playlist ID (PL...)" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs" />
+      <input id="jsonFeedInput" type="text" placeholder="Нэмэлт киноны JSON жагсаалтын холбоос" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs" />
+      <input id="mailScriptUrlInput" type="text" placeholder="Google Apps Script Web App URL" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="autoCat" class="bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs">
+          <option value="movie">Автомат кино: Бүтэн кино</option>
+          <option value="series">Автомат кино: Цуврал</option>
+          <option value="short">Автомат кино: Богино драма</option>
+        </select>
+        <select id="autoAccess" class="bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-xs">
+          <option value="vip">Эрхтэй хэрэглэгч үзнэ</option>
+          <option value="free">Нээлттэй үзнэ</option>
+        </select>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="saveAllAutoConfig()" class="flex-1 bg-amber-400 text-black font-bold py-2 rounded-xl text-xs">Хадгалах</button>
+        <button onclick="runFullAutoDiscovery(true)" class="bg-emerald-400 text-black font-bold px-3.5 py-2 rounded-xl text-xs">Яг одоо таних</button>
+      </div>
+      <div id="autoDiscoveryLog" class="text-[11px] text-gray-300"></div>
+    </div>
+
+    <div class="bg-[#15151e] border border-white/10 rounded-2xl p-4 space-y-3 text-sm">
+      <h3 class="font-bold">+ Гараар кино нэмэх</h3>
+      <input id="inTitle" type="text" placeholder="Киноны нэр" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="inCat" class="bg-black/40 border border-white/15 rounded-xl px-3 py-2">
+          <option value="movie">Бүтэн кино</option>
+          <option value="series">Цуврал</option>
+          <option value="short">Богино драма</option>
+        </select>
+        <select id="inAccess" class="bg-black/40 border border-white/15 rounded-xl px-3 py-2">
+          <option value="vip">Эрхтэй хэрэглэгч үзнэ</option>
+          <option value="free">Нээлттэй үзнэ</option>
+        </select>
+      </div>
+      <input id="inPoster" type="text" placeholder="Постер зургийн линк" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2" />
+      <input id="inVideo720" type="text" placeholder="720p видео линк (.mp4 эсвэл .m3u8)" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2" />
+      <input id="inVideo1080" type="text" placeholder="1080p видео линк (.mp4 эсвэл .m3u8)" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2" />
+      <input id="inDesc" type="text" placeholder="Тайлбар" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2" />
+      <button onclick="addMovie()" class="w-full bg-amber-400 text-black font-bold py-2.5 rounded-xl">Кино хадгалах</button>
+    </div>
+
+    <div class="bg-[#15151e] border border-white/10 rounded-2xl p-4 space-y-3">
+      <h3 class="font-bold text-sm">Хэрэглэгчид</h3>
+      <div id="adminUsersBox" class="divide-y divide-white/10 text-xs"></div>
+    </div>
+  </section>
+
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 glass border-t border-white/10 flex justify-around py-2 text-[11px] text-gray-300">
+    <button onclick="goHome(); filterMovies('all')" class="flex flex-col items-center"><span>Нүүр</span></button>
+    <button onclick="goHome(); filterMovies('movie')" class="flex flex-col items-center"><span>Кино</span></button>
+    <button onclick="openCodeModal()" class="flex flex-col items-center"><span>Код</span></button>
+    <button onclick="mobileProfileOrAdmin()" class="flex flex-col items-center"><span id="mLabel">Нэвтрэх</span></button>
+  </nav>
+
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-[#171722] border border-white/15 rounded-2xl w-full max-w-sm p-5 space-y-3 relative">
+      <button onclick="closeAuth()" class="absolute top-3 right-4 text-gray-400">&times;</button>
+      <h3 class="text-base font-bold">Имэйлээр нэвтрэх</h3>
+      <p class="text-[11px] text-gray-400">Имэйл хаягаа бичээд орно. Шинэ хэрэглэгч бол шууд бүртгэгдэж орно.</p>
+      <form onsubmit="submitAuth(event)" class="space-y-2.5 text-sm">
+        <input id="fIdentifier" type="text" required placeholder="Имэйл хаяг эсвэл Админ нэр" class="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2" />
+        <input id="fPass" type="password" required placeholder="Нууц үг" class="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2" />
+        <input id="fInvite" type="text" placeholder="Эрхийн код (байвал)" class="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2" />
+        <button type="submit" class="w-full bg-amber-400 text-black font-bold py-2.5 rounded-xl">Нэвтрэх</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="codeModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+    <div class="bg-[#171722] border border-white/15 rounded-2xl w-full max-w-sm p-5 space-y-3 relative text-xs">
+      <button onclick="closeCodeModal()" class="absolute top-3 right-4 text-gray-400 text-sm">&times;</button>
+      <h3 class="text-base font-bold">Эрхийн код идэвхжүүлэх</h3>
+      <div class="flex gap-2">
+        <input id="redeemCodeInput" type="text" placeholder="Имэйлээр ирсэн кодоо бичнэ үү" class="flex-1 bg-black/60 border border-white/15 rounded-lg px-3 py-2" />
+        <button onclick="redeemInviteCode()" class="bg-amber-400 text-black font-bold px-3.5 rounded-lg">Идэвхжүүлэх</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="playerModal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+    <div class="bg-[#15151e] border border-white/15 rounded-2xl w-full max-w-2xl overflow-hidden">
+      <div class="p-3.5 flex justify-between items-center border-b border-white/10">
+        <b id="pTitle" class="text-sm"></b>
+        <div class="flex items-center gap-2">
+          <button id="q720Btn" onclick="switchQuality('720p')" class="px-2.5 py-1 rounded text-xs bg-white/10">720p</button>
+          <button id="q1080Btn" onclick="switchQuality('1080p')" class="px-2.5 py-1 rounded text-xs bg-amber-400 text-black font-bold">1080p</button>
+          <button onclick="closePlayer()" class="text-gray-400 ml-2">&times;</button>
+        </div>
+      </div>
+      <div id="pBody" class="aspect-video bg-black flex items-center justify-center"></div>
+      <div id="pDesc" class="p-3.5 text-xs text-gray-300"></div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_USERNAME = "Chuluut77";
+    const ADMIN_PASS = "Megan0918$";
+
+    let autoCfg = JSON.parse(localStorage.getItem("tg_kino_v1_auto_cfg")) || {
+      dbUrl: "", dbKey: "", ytSource: "", jsonFeed: "", mailScriptUrl: "", autoCat: "movie", autoAccess: "vip"
+    };
+    let movies = JSON.parse(localStorage.getItem("tg_kino_v1_movies")) || [];
+    let users = JSON.parse(localStorage.getItem("tg_kino_v1_users")) || [
+      { id: ADMIN_USERNAME, email: ADMIN_USERNAME, pass: ADMIN_PASS, admin: true, vipUntil: "2099-12-31", code: "TG-ADMIN" }
+    ];
+    let invites = JSON.parse(localStorage.getItem("tg_kino_v1_invites")) || [];
+    let me = JSON.parse(localStorage.getItem("tg_kino_v1_me")) || null;
+    let currentMovie = null, currentQuality = "1080p", activeCategory = "all";
+
+    function hasRemoteDb(){ return Boolean(autoCfg && autoCfg.dbUrl && autoCfg.dbKey); }
+
+    function updateConfigInputs(){
+      const badge = document.getElementById("dbModeBadge");
+      if(badge){
+        if(hasRemoteDb()){
+          badge.innerText = "Бааз холбогдсон";
+          badge.className = "text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-semibold";
+        } else {
+          badge.innerText = "Дотоод бааз (Local)";
+          badge.className = "text-[11px] px-2 py-0.5 rounded bg-white/10 text-gray-300";
+        }
+      }
+      const map = {
+        dbUrlInput: autoCfg.dbUrl || "", dbKeyInput: autoCfg.dbKey || "",
+        ytSourceInput: autoCfg.ytSource || "", jsonFeedInput: autoCfg.jsonFeed || "",
+        mailScriptUrlInput: autoCfg.mailScriptUrl || "",
+        autoCat: autoCfg.autoCat || "movie", autoAccess: autoCfg.autoAccess || "vip"
+      };
+      Object.entries(map).forEach(([id, val]) => { const el = document.getElementById(id); if(el) el.value = val; });
+    }
+
+    async function saveAllAutoConfig(){
+      if(!me || !me.admin) return alert("Зөвхөн Админ орно.");
+      autoCfg = {
+        dbUrl: document.getElementById("dbUrlInput").value.trim().replace(/\/+$/, ""),
+        dbKey: document.getElementById("dbKeyInput").value.trim(),
+        ytSource: document.getElementById("ytSourceInput").value.trim(),
+        jsonFeed: document.getElementById("jsonFeedInput").value.trim(),
+        mailScriptUrl: document.getElementById("mailScriptUrlInput").value.trim(),
+        autoCat: document.getElementById("autoCat").value,
+        autoAccess: document.getElementById("autoAccess").value
+      };
+      localStorage.setItem("tg_kino_v1_auto_cfg", JSON.stringify(autoCfg));
+      updateConfigInputs();
+      await runFullAutoDiscovery(true);
+    }
+
+    function normalizeMovie(m, idx){
+      return {
+        id: m.id || (Date.now() + (idx || 0)),
+        title: (m.title || "Нэргүй кино").trim(),
+        cat: ["movie", "series", "short"].includes(m.cat) ? m.cat : (autoCfg.autoCat || "movie"),
+        isFree: typeof m.isFree === "boolean" ? m.isFree : Boolean(m.is_free ?? (autoCfg.autoAccess === "free")),
+        poster: m.poster || "",
+        v720: m.v720 || m.video_720 || m.url || "",
+        v1080: m.v1080 || m.video_1080 || m.v720 || m.url || "",
+        desc: m.desc || m.description || ""
+      };
+    }
+
+    async function fetchSupabaseMovies(){
+      if(!hasRemoteDb()) return [];
+      const res = await fetch(autoCfg.dbUrl + "/rest/v1/movies?select=*&order=id.desc", {
+        headers: { apikey: autoCfg.dbKey, Authorization: "Bearer " + autoCfg.dbKey }
+      });
+      if(!res.ok) return [];
+      const rows = await res.json();
+      return Array.isArray(rows) ? rows.map((r, i) => normalizeMovie(r, i)) : [];
+    }
+
+    async function pushMovieToSupabase(m){
+      if(!hasRemoteDb()) return;
+      await fetch(autoCfg.dbUrl + "/rest/v1/movies", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: autoCfg.dbKey, Authorization: "Bearer " + autoCfg.dbKey, Prefer: "return=minimal" },
+        body: JSON.stringify({ id: m.id, title: m.title, cat: m.cat, is_free: m.isFree, poster: m.poster, v720: m.v720, v1080: m.v1080, description: m.desc })
+      });
+    }
+
+    async function fetchYouTubeFeedMovies(){
+      const src = (autoCfg.ytSource || "").trim();
+      if(!src) return [];
+      let feedUrl = "";
+      if(src.startsWith("UC")) feedUrl = "https://www.youtube.com/feeds/videos.xml?channel_id=" + encodeURIComponent(src);
+      else if(src.startsWith("PL")) feedUrl = "https://www.youtube.com/feeds/videos.xml?playlist_id=" + encodeURIComponent(src);
+      else if(src.includes("feeds/videos.xml")) feedUrl = src;
+      else return [];
+
+      const res = await fetch(feedUrl);
+      if(!res.ok) return [];
+      const xmlText = await res.text();
+      const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+      return Array.from(doc.querySelectorAll("entry")).map((entry, idx) => {
+        const title = entry.querySelector("title")?.textContent?.trim() || "YouTube видео";
+        const videoId = entry.querySelector("videoId")?.textContent?.trim() || "";
+        const watchUrl = videoId ? ("https://www.youtube.com/watch?v=" + videoId) : "";
+        const poster = videoId ? ("https://img.youtube.com/vi/" + videoId + "/hqdefault.jpg") : "";
+        return normalizeMovie({ id: "yt_" + (videoId || idx), title, cat: autoCfg.autoCat || "movie", isFree: autoCfg.autoAccess ===
