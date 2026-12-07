@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0b0f">
+<title>TG КИНО СУВАГ</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+  :root {
+    --bg: #0b0b0f;
+    --surface: #14141c;
+    --surface2: #1d1d29;
+    --border: #2b2b3d;
+    --gold: #f5b700;
+    --gold2: #ffd043;
+    --text: #f3f4f6;
+    --muted: #a1a1aa;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: 84px;
+    min-height: 100vh;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font-family: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(11, 11, 15, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: #fff;
+    text-align: left;
+  }
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--gold);
+    color: #000;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .brand-title { font-weight: 800; font-size: 15px; line-height: 1.1; }
+  .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .nav-desktop { display: none; align-items: center; gap: 6px; margin-left: 14px; }
+  @media (min-width: 768px) { .nav-desktop { display: flex; } }
+
+  .nav-link {
+    background: transparent;
+    border: 0;
+    color: #d4d4d8;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 11px;
+    border-radius: 8px;
+  }
+  .nav-link:hover { background: var(--surface2); color: #fff; }
+  .nav-link.gold-text { color: var(--gold); font-weight: 800; }
+
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .user-chip {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  @media (min-width: 640px) { .user-chip.show { display: flex; } }
+  .vip-tag {
+    background: rgba(245, 183, 0, 0.2);
+    color: var(--gold);
+    font-weight: 800;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: #000;
+    border: 0;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .btn-gold:hover { background: var(--gold2); }
+  .btn-dark {
+    background: var(--surface2);
+    color: #e4e4e7;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-weight: 700;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-dark:hover { background: #29293a; }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 16px; }
+
+  .hero {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    margin-bottom: 18px;
+  }
+  .hero-media { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #07070a; }
+  @media (min-width: 640px) { .hero-media { aspect-ratio: 21 / 9; } }
+  .hero-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.65;
+    display: block;
+  }
+  .hero-grad {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, #0b0b0f 0%, rgba(11,11,15,0.55) 55%, transparent 100%);
+  }
+  .hero-content {
+    position: relative;
+    margin-top: -110px;
+    padding: 18px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  @media (min-width: 640px) {
+    .hero-content {
+      position: absolute;
+      margin-top: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 26px;
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: #000;
+    font-weight: 900;
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.05em;
+  }
+  .hero-title { margin: 8px 0 4px; font-size: 22px; font-weight: 900; color: #fff; }
+  @media (min-width: 640px) { .hero-title { font-size: 32px; } }
+  .hero-desc { margin: 0; font-size: 13px; color: #d4d4d8; max-width: 560px; }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media (min-width: 640px) {
+    .toolbar { flex-direction: row; align-items: center; justify-content: space-between; }
+  }
+  .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .cat-pill {
+    border: 0;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--surface2);
+    color: #e4e4e7;
+    white-space: nowrap;
+  }
+  .cat-pill.active { background: var(--gold); color: #000; font-weight: 800; }
+  .search-box {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: #fff;
+  }
+  @media (min-width: 640px) { .search-box { width: 260px; } }
+
+  .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .sec-title { margin: 0; font-size: 17px; font-weight: 800; color: #fff; }
+  .sec-count { font-size: 12px; color: var(--muted); }
+
+  .grid-movies {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (min-width: 640px) { .grid-movies { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 768px) { .grid-movies { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .grid-movies { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .card:hover { border-color: rgba(245, 183, 0, 0.7); }
+  .card-poster { aspect-ratio: 2 / 3; background: #07070a; position: relative; overflow: hidden; }
+  .card-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card-badges { position: absolute; top: 8px; left: 8px; display: flex; gap: 5px; }
+  .badge-cat { background: rgba(0,0,0,0.78); color: #e4e4e7; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 6px; }
+  .badge-vip { background: var(--gold); color: #000; font-size: 10px; font-weight: 900; padding: 3px 7px; border-radius: 6px; }
+  .badge-lock { background: #dc2626; color: #fff; font-size: 10px; font-weight: 900; padding: 3px 7px; border-radius: 6px; }
+  .card-body { padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; flex: 1; }
+  .card-title { margin: 0; font-size: 13px; font-weight: 700; color: #fff; line-height: 1.3; }
+  .card-meta { margin: 0; font-size: 11px; color: var(--muted); }
+
+  .empty-box {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .admin-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .admin-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+  .box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .box-gold { border-color: rgba(245, 183, 0, 0.45); }
+  .drop-hint {
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(11, 11, 15, 0.65);
+  }
+  .box.drag-over .drop-hint {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(245, 183, 0, 0.08);
+  }
+  .field-label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .inp {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 13px;
+    color: #fff;
+  }
+  .inp:focus { outline: none; border-color: var(--gold); }
+  .row-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 640px) { .row-2 { grid-template-columns: 1fr 1fr; } }
+  .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .list-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .list-item {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .list-item:last-child { border-bottom: 0; }
+  .btn-del {
+    background: rgba(127, 29, 29, 0.55);
+    color: #fca5a5;
+    border: 1px solid rgba(185, 28, 28, 0.6);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    background: rgba(18, 18, 26, 0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: 56px;
+  }
+  @media (min-width: 768px) { .bottom-nav { display: none; } }
+  .mob-btn {
+    background: transparent;
+    border: 0;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mob-btn.active { color: var(--gold); }
+
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.82);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-card.wide { max-width: 820px; padding: 0; overflow: hidden; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .btn-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--surface2);
+    color: #e4e4e7;
+    border: 1px solid var(--border);
+    font-weight: 800;
+  }
+  .err-box {
+    background: rgba(127, 29, 29, 0.5);
+    border: 1px solid rgba(220, 38, 38, 0.6);
+    color: #fca5a5;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .player-wrap { aspect-ratio: 16 / 9; background: #000; position: relative; }
+  .player-wrap iframe, .player-wrap video { width: 100%; height: 100%; border: 0; display: block; }
+
+  .toast {
+    position: fixed;
+    bottom: 72px;
+    right: 14px;
+    z-index: 60;
+    max-width: 280px;
+    background: var(--surface2);
+    color: #fff;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  @media (min-width: 768px) { .toast { bottom: 20px; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div style="display:flex;align-items:center;min-width:0;">
+      <button type="button" class="brand-btn" onclick="setTab('home')">
+        <div class="brand-logo">&#9654;</div>
+        <div>
+          <div class="brand-title">TG КИНО СУВАГ</div>
+          <div class="brand-sub">720p / 1080p &bull; Кино &amp; Цуврал</div>
+        </div>
+      </button>
+
+      <nav class="nav-desktop">
+        <button type="button" class="nav-link" onclick="setTab('home')">Нүүр</button>
+        <button type="button" class="nav-link" onclick="filterMovies('movie')">Бүтэн кино</button>
+        <button type="button" class="nav-link" onclick="filterMovies('series')">Цуврал</button>
+        <button type="button" class="nav-link" onclick="filterMovies('short')">Богино драма</button>
+        <button type="button" id="topAdminBtn" class="nav-link gold-text hidden" onclick="openAdminTab()">Админ</button>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <div id="userChip" class="user-chip">
+        <span id="userChipText"></span>
+        <span id="vipBadge" class="vip-tag hidden">VIP</span>
+      </div>
+      <button type="button" id="authBtn" class="btn-gold" onclick="openAuthModal('login')">Нэвтрэх</button>
+      <button type="button" id="logoutBtn" class="btn-dark hidden" onclick="logoutUser()">Гарах</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section id="heroSection" class="hero">
+    <div class="hero-media">
+      <img id="heroPosterImg" src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1400&q=80" alt="TG КИНО СУВАГ">
+      <div class="hero-grad"></div>
+    </div>
+    <div class="hero-content">
+      <div>
+        <span class="hero-badge">TG КИНО СУВАГ</span>
+        <h1 id="heroTitle" class="hero-title">TG КИНО СУВАГ</h1>
+        <p id="heroDesc" class="hero-desc">720p болон 1080p чанартай кино, цуврал, богино драма.</p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn-gold" onclick="openCodeModal()">Эрхийн код</button>
+        <button type="button" class="btn-dark" onclick="triggerInstallOrGuide()">App суулгах</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="filterBar" class="toolbar">
+    <div class="cats">
+      <button type="button" data-cat="all" class="cat-pill active" onclick="filterMovies('all')">Бүгд</button>
+      <button type="button" data-cat="short" class="cat-pill" onclick="filterMovies('short')">Богино драма</button>
+      <button type="button" data-cat="movie" class="cat-pill" onclick="filterMovies('movie')">Бүтэн кино</button>
+      <button type="button" data-cat="series" class="cat-pill" onclick="filterMovies('series')">Цуврал</button>
+    </div>
+    <input id="searchInput" class="search-box" type="search" oninput="renderMovies()" placeholder="Кино, цуврал хайх...">
+  </section>
+
+  <section id="catalogSection">
+    <div class="sec-head">
+      <h2 class="sec-title">Контентууд</h2>
+      <span id="itemCountLabel" class="sec-count"></span>
+    </div>
+    <div id="mediaGrid" class="grid-movies"></div>
+  </section>
+
+  <!-- ADMIN PANEL -->
+  <section id="adminSection" class="admin-panel hidden">
+    <div class="admin-top">
+      <div>
+        <h2 style="margin:0;font-size:18px;font-weight:900;color:var(--gold);">АДМИН УДИРДЛАГА</h2>
+        <div style="font-size:12px;color:var(--muted);">Firebase Database Sync, төлбөр &amp; кино удирдлага</div>
+      </div>
+      <button type="button" class="btn-dark" onclick="setTab('home')">Нүүр рүү буцах</button>
+    </div>
+
+    <div class="box box-gold">
+      <div class="btn-row" style="justify-content:space-between;">
+        <div>
+          <div style="font-weight:800;font-size:13px;color:var(--gold);">0. Firebase Database Sync (Бүх төхөөрөмжид харуулах)</div>
+          <div style="font-size:11px;color:var(--muted);">https://tg-kino-suvag-default-rtdb.firebaseio.com/tgkino.json</div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-dark" onclick="downloadPublicJson()">data.json татах</button>
+          <button type="button" class="btn-gold" onclick="pushToCloudBin(true)">Firebase-д хадгалах</button>
+          <button type="button" class="btn-dark" onclick="pullFromCloudBin(true)">Firebase-ээс татах</button>
+        </div>
+      </div>
+      <div class="row-2">
+        <div>
+          <label class="field-label" for="cloudBinUrl">Firebase Realtime DB URL</label>
+          <input id="cloudBinUrl" class="inp" type="url" placeholder="https://tg-kino-suvag-default-rtdb.firebaseio.com/tgkino.json">
+        </div>
+        <div>
+          <label class="field-label" for="cloudBinKey">Нэмэлт API Key (Firebase-д хоосон байж болно)</label>
+          <input id="cloudBinKey" class="inp" type="password" placeholder="Хоосон байж болно">
+        </div>
+      </div>
+      <div id="cloudSyncStatus" style="font-size:11px;color:var(--muted);"></div>
+    </div>
+
+    <div class="row-2">
+      <div id="movieDropZone" class="box">
+        <div class="btn-row" style="justify-content:space-between;">
+          <strong style="font-size:13px;">1. Кино нэмэх &bull; Нэр &amp; Зураг</strong>
+          <div class="btn-row">
+            <button type="button" class="btn-dark" onclick="giveDirectMovieName()">Шууд нэр өгөх</button>
+            <button type="button" class="btn-dark" onclick="autoDetectTitleAndPoster()">Нэр &amp; Зураг таних</button>
+          </div>
+        </div>
+
+        <div class="drop-hint">
+          Видео холбоос эсвэл файлыг энд чирж тавьж болно (хуулж буулгахад нэр &amp; зураг автоматаар танигдана)
+        </div>
+
+        <div>
+          <label class="field-label" for="vidUrl">Видео / YouTube холбоос</label>
+          <input id="vidUrl" class="inp" type="url" oninput="handleMediaInputAutoFill(true)" onpaste="setTimeout(function(){ handleMediaInputAutoFill(true); }, 30)" placeholder="https://youtube.com/... эсвэл .mp4 / .m3u8">
+        </div>
+
+        <div>
+          <label class="field-label" for="vidTitle">Киноны нэр</label>
+          <input id="vidTitle" class="inp" type="text" oninput="handleMediaInputAutoFill(true)" placeholder="Кино эсвэл ангийн нэр">
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label class="field-label" for="vidType">Төрөл</label>
+            <select id="vidType" class="inp" onchange="handleMediaInputAutoFill(true)">
+              <option value="short">Богино драма</option>
+              <option value="movie">Бүтэн кино</option>
+              <option value="series">Цуврал</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="vidMeta">Чанар / Анги</label>
+            <input id="vidMeta" class="inp" type="text" placeholder="1080p &bull; 1-р анги">
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="vidPoster">Кино зураг (Poster URL)</label>
+          <input id="vidPoster" class="inp" type="url" placeholder="Автоматаар танигдана эсвэл зураг URL">
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#d4d4d8;">
+          <input id="vidVipOnly" type="checkbox" checked>
+          Сарын эрхтэй хэрэглэгчид үзэх
+        </label>
+
+        <button type="button" class="btn-gold" style="width:100%;" onclick="addSingleMovie()">+ Кино хадгалах</button>
+
+        <div style="border-top:1px solid var(--border);padding-top:10px;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;">1 товчоор олон кино оруулах:</div>
+          <div class="row-4">
+            <button type="button" class="btn-dark" onclick="bulkImportMovies(10)">+10</button>
+            <button type="button" class="btn-dark" onclick="bulkImportMovies(20)">+20</button>
+            <button type="button" class="btn-dark" onclick="bulkImportMovies(30)">+30</button>
+            <button type="button" class="btn-dark" onclick="bulkImportMovies(50)">+50</button>
+          </div>
+          <div id="storageQuotaInfo" style="font-size:11px;color:var(--muted);margin-top:6px;"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="box">
+          <strong style="font-size:13px;">2. Төлбөр &amp; Эрх олгох (1, 3, 6, 12 сар)</strong>
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="payUserEmail">Хэрэглэгчийн Имэйл</label>
+              <input id="payUserEmail" class="inp" type="email" list="registeredEmailsList" placeholder="user@example.com">
+              <datalist id="registeredEmailsList"></datalist>
+            </div>
+            <div>
+              <label class="field-label" for="payMonths">Хугацаа (сар)</label>
+              <select id="payMonths" class="inp" onchange="syncManualAmountSuggestion()">
+                <option value="1">1 сар (30 хоног)</option>
+                <option value="3">3 сар (90 хоног)</option>
+                <option value="6">6 сар (180 хоног)</option>
+                <option value="12">12 сар (365 хоног)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="payManualAmount">Төлбөр</label>
+              <input id="payManualAmount" class="inp" type="text" placeholder="жнь: $1 эсвэл 3500₮">
+            </div>
+            <div>
+              <label class="field-label" for="payStartDate">Эхлэх огноо</label>
+              <input id="payStartDate" class="inp" type="date">
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="payNote">Тэмдэглэл</label>
+            <input id="payNote" class="inp" type="text" placeholder="Тэмдэглэл">
+          </div>
+          <button type="button" class="btn-gold" onclick="recordManualPayment()">Төлбөр бүртгэж эрх сунгах</button>
+          <div id="paymentsLog" class="list-box"></div>
+        </div>
+
+        <div class="box">
+          <strong style="font-size:13px;">3. Арын том дэлгэц дээр кино зураг оруулах</strong>
+          <input id="heroCustomImgInput" class="inp" type="text" placeholder="Зургийн холбоос (https://...)">
+          <div class="btn-row">
+            <label class="btn-dark" for="heroFileInput">Зураг сонгох</label>
+            <input id="heroFileInput" type="file" accept="image/*" class="hidden" onchange="handleHeroFileSelect(event)">
+            <button type="button" class="btn-gold" onclick="saveHeroImage()">Зураг тавих</button>
+            <button type="button" class="btn-dark" onclick="resetHeroImage()">Анхны зураг</button>
+          </div>
+          <div id="heroImgStatus" style="font-size:11px;color:var(--muted);"></div>
+
+          <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;">
+            <strong style="font-size:13px;display:block;margin-bottom:8px;">4. Өөрийн Админ нэр &amp; Нууц үг солих</strong>
+            <div class="row-2" style="margin-bottom:8px;">
+              <input id="newAdminUser" class="inp" type="text" placeholder="Шинэ админ нэр">
+              <input id="newAdminPass" class="inp" type="text" placeholder="Шинэ админ нууц үг">
+            </div>
+            <button type="button" class="btn-dark" onclick="saveAdminCredentials()">Админ нэр/нууц үг хадгалах</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <strong style="font-size:13px;display:block;margin-bottom:6px;">Бүртгэлтэй имэйл хэрэглэгчид</strong>
+        <div id="adminUsersList" class="list-box"></div>
+      </div>
+      <div>
+        <strong style="font-size:13px;display:block;margin-bottom:6px;">Бүртгэлтэй кинонууд</strong>
+        <div id="adminMoviesList" class="list-box"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button type="button" data-mob="home" class="mob-btn active" onclick="setTab('home')">Нүүр</button>
+  <button type="button" data-mob="movies" class="mob-btn" onclick="filterMovies('movie')">Кино</button>
+  <button type="button" data-mob="code" class="mob-btn" onclick="openCodeModal()">Код</button>
+  <button type="button" id="mobAuthBtn" class="mob-btn" onclick="handleMobAuthClick()">
+    <span id="mobAuthLabel">Админ</span>
+  </button>
+</nav>
+
+<!-- AUTH MODAL -->
+<div id="authModal" class="modal-bg hidden" onclick="backdropClose(event, 'authModal')">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <h3 style="margin:0;font-size:17px;font-weight:900;">Нэвтрэх / Бүртгүүлэх</h3>
+        <div style="font-size:11px;color:var(--muted);">Имэйлээр бүртгэл үүсгэх эсвэл Админаар нэвтрэх</div>
+      </div>
+      <button type="button" class="btn-close" onclick="closeModal('authModal')">&times;</button>
+    </div>
+
+    <div class="row-2" style="grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:4px;border-radius:10px;border:1px solid var(--border);">
+      <button type="button" id="modeLoginTab" class="btn-gold" style="padding:7px;" onclick="switchAuthMode('login')">Нэвтрэх</button>
+      <button type="button" id="modeRegisterTab" class="btn-dark" style="padding:7px;border:0;background:transparent;" onclick="switchAuthMode('register')">Бүртгүүлэх</button>
+    </div>
+
+    <form id="authForm" onsubmit="submitAuth(event)" style="display:flex;flex-direction:column;gap:10px;">
+      <div>
+        <label class="field-label" for="authIdentifier">Имэйл эсвэл Админ нэр</label>
+        <input id="authIdentifier" class="inp" type="text" required autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="name@example.com эсвэл Админ нэр">
+      </div>
+      <div>
+        <label class="field-label" for="authPassword">Нууц үг</label>
+        <input id="authPassword" class="inp" type="password" required autocomplete="current-password" placeholder="Нууц үгээ оруулна уу">
+      </div>
+      <div id="authError" class="err-box hidden"></div>
+      <button type="submit" id="authSubmitBtn" class="btn-gold">Үргэлжлүүлэх</button>
+    </form>
+  </div>
+</div>
+
+<!-- CODE MODAL -->
+<div id="codeModal" class="modal-bg hidden" onclick="backdropClose(event, 'codeModal')">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <h3 style="margin:0;font-size:17px;font-weight:900;">Сарын эрх шалгах / Код</h3>
+        <div style="font-size:11px;color:var(--muted);">1, 3, 6, 12 сарын эрх админаар бүртгэгдсэн имэйлд идэвхжинэ</div>
+      </div>
+      <button type="button" class="btn-close" onclick="closeModal('codeModal')">&times;</button>
+    </div>
+    <div id="userSubStatusBox" class="box" style="font-size:12px;"></div>
+    <button type="button" class="btn-gold" onclick="closeModal('codeModal'); openAuthModal('register');">Имэйлээр бүртгүүлэх / Нэвтрэх</button>
+  </div>
+</div>
+
+<!-- INSTALL MODAL -->
+<div id="installModal" class="modal-bg hidden" onclick="backdropClose(event, 'installModal')">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <h3 style="margin:0;font-size:16px;font-weight:900;">Home Screen / App суулгах</h3>
+      <button type="button" class="btn-close" onclick="closeModal('installModal')">&times;</button>
+    </div>
+    <div id="installActionArea" class="hidden">
+      <button type="button" class="btn-gold" style="width:100%;" onclick="installDeferredPrompt()">Шууд суулгах (Install)</button>
+    </div>
+    <div style="font-size:12px;color:#d4d4d8;line-height:1.5;">
+      <p style="margin:0 0 6px;"><strong style="color:var(--gold);">iPhone (Safari):</strong> Share товч &rarr; Add to Home Screen &rarr; Add.</p>
+      <p style="margin:0 0 6px;"><strong style="color:var(--gold);">Android (Chrome):</strong> Баруун дээд цэс &rarr; Add to Home screen / Install app.</p>
+      <p style="margin:0;"><strong style="color:var(--gold);">PC:</strong> Хаягийн мөрийн баруун талд Install дүрсээс суулгана.</p>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYER MODAL -->
+<div id="playerModal" class="modal-bg hidden" onclick="backdropClose(event, 'playerModal')">
+  <div class="modal-card wide" onclick="event.stopPropagation()">
+    <div class="modal-head" style="padding:12px 16px;background:var(--surface2);border-bottom:1px solid var(--border);">
+      <div style="min-width:0;">
+        <h3 id="playerTitle" style="margin:0;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Тоглуулагч</h3>
+        <div id="playerMeta" style="font-size:11px;color:var(--muted);"></div>
+      </div>
+      <button type="button" class="btn-dark" onclick="closePlayer()">Хаах &times;</button>
+    </div>
+    <div class="player-wrap">
+      <iframe id="ytPlayer" class="hidden" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <video id="videoPlayer" controls playsinline preload="metadata"></video>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(function() {
+  var DEFAULT_ADMIN_USER = 'Chuluut77';
+  var DEFAULT_ADMIN_PASS = 'Megan0918$';
+  var DEFAULT_HERO_IMG = 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1400&q=80';
+  var DEFAULT_CLOUD_URL = 'https://tg-kino-suvag-default-rtdb.firebaseio.com/tgkino.json';
+  var DEFAULT_CLOUD_KEY = '';
+
+  var DIRECT_NAME_BANK = {
+    short: [
+      'Нууцлаг хүслийн шөнө',
+      'Эргэн ирсэн учрал',
+      'Сүүдэрт нуугдсан захидал',
+      'Гэнэтийн болзооны төгсгөл',
+      'Цаг хугацааны хэлхээ',
+      'Үл таних зочны нууц'
+    ],
+    movie: [
+      'Шөнийн хотын сүүдэр',
+      'Алтан цагийн хэлцэл',
+      'Сүүлчийн галт тэрэг',
+      'Нууцлаг арлын эрэл',
+      'Ганц өдрийн хувь заяа',
+      'Тэнгэрийн хаяа дахь нууц'
+    ],
+    series: [
+      'Нууцлаг ертөнц \u2022 1-р анги',
+      'Сүүдэрт нийслэл \u2022 1-р анги',
+      'Галт зүрхний түүх \u2022 1-р анги',
+      'Хязгааргүй нууц \u2022 1-р анги',
+      'Шөнийн алба \u2022 1-р анги',
+      'Хувь заяаны дэнс \u2022 1-р анги'
+    ]
+  };
+
+  var POSTER_POOL = {
+    short: [
+      'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=700&q=75',
+      'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?auto=format&fit=crop&w=700&q=75',
+      'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=700&q=75',
+      'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=700&q=75'
+    ],
+    movie: [
+      'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=700&q=75',
+      'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=700&q=75',
+      'https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?auto=format&fit=crop&w=700&q=75'
+    ],
+    series: [
+      'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=700&q=75',
+      'https://images.unsplash.com/photo-1594909122845-11baa439b7bf?auto=format&fit=crop&w=700&q=75',
+      'https://images.unsplash.com/photo-1512070679279-8988d32161be?auto=format&fit=crop&w=700&q=75'
+    ]
+  };
+
+  var KEYS = {
+    authCreds: 'tgk_admin_v2',
+    session: 'tgk_sess_v2',
+    users: 'tgk_users_v2',
+    movies: 'tgk_movies_v2',
+    payments: 'tgk_pays_v2',
+    heroImg: 'tgk_hero_v2',
+    cloudUrl: 'tgk_cloud_url_v1',
+    cloudKey: 'tgk_cloud_key_v1'
+  };
+
+  var authMode = 'login';
+  var hlsPlayer = null;
+  var deferredPrompt = null;
+  var nameCounter = 1;
+
+  var app = {
+    tab: 'home',
+    category: 'all',
+    adminCreds: { u: DEFAULT_ADMIN_USER, p: DEFAULT_ADMIN_PASS },
+    session: null,
+    users: {},
+    movies: [],
+    payments: [],
+    heroImg: DEFAULT_HERO_IMG,
+    cloudUrl: DEFAULT_CLOUD_URL,
+    cloudKey: DEFAULT_CLOUD_KEY
+  };
+
+  function byId(id) { return document.getElementById(id); }
+
+  function loadJson(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function saveJson(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (_) {}
+  }
+
+  function toast(msg) {
+    var el = byId('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function() { el.classList.add('hidden'); }, 2800);
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function escapeAttr(s) {
+    return escapeHtml(s).replace(/'/g, '&#39;');
+  }
+
+  function hashText(str) {
+    var h = 2166136261;
+    var s = String(str || '');
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return Math.abs(h >>> 0);
+  }
+
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function formatYmd(iso) {
+    if (!iso) return '\u2014';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function addMonthsIso(startStr, months) {
+    var mCount = Math.max(1, Number(months) || 1);
+    var base = startStr ? new Date(startStr + 'T23:59:59') : new Date();
+    var safe = isNaN(base.getTime()) ? new Date() : base;
+    var end = new Date(safe.getTime());
+    end.setMonth(end.getMonth() + mCount);
+    return end.toISOString();
+  }
+
+  function autoCancelExpiredUsers() {
+    var changed = false;
+    var now = Date.now();
+    Object.keys(app.users).forEach(function(key) {
+      var u = app.users[key];
+      if (u && u.expiresAt) {
+        var expTime = new Date(u.expiresAt).getTime();
+        if (!isNaN(expTime) && expTime <= now) {
+          u.expiresAt = null;
+          u.months = 0;
+          changed = true;
+        }
+      }
+    });
+    if (changed) saveJson(KEYS.users, app.users);
+
+    if (app.session && app.session.role === 'user') {
+      var u2 = app.users[(app.session.email || '').toLowerCase()];
+      var activeExp = u2 && u2.expiresAt && new Date(u2.expiresAt).getTime() > now ? u2.expiresAt : null;
+      if (app.session.expiresAt !== activeExp) {
+        app.session.expiresAt = activeExp;
+        saveJson(KEYS.session, app.session);
+      }
+    }
+  }
+
+  function isAdminLoggedIn() {
+    return !!(app.session && app.session.role === 'admin');
+  }
+
+  function hasActiveSubscription() {
+    if (!app.session) return false;
+    if (app.session.role === 'admin') return true;
+    autoCancelExpiredUsers();
+    if (!app.session.expiresAt) return false;
+    return new Date(app.session.expiresAt).getTime() > Date.now();
+  }
+
+  function getEffectiveCloudUrl() {
+    var raw = (app.cloudUrl || DEFAULT_CLOUD_URL || '').trim();
+    if (!raw) return '';
+    if (/firebaseio\.com/i.test(raw) && !/\.json(\?.*)?$/i.test(raw)) {
+      return raw.replace(/\/+$/, '') + '/tgkino.json';
+    }
+    return raw;
+  }
+
+  function isFirebaseRestUrl(url) {
+    return /firebaseio\.com\/.*\.json(\?.*)?$/i.test(String(url || '').trim());
+  }
+
+  function getPublicCatalogPayload() {
+    var safeHero = (app.heroImg && app.heroImg.indexOf('data:') !== 0) ? app.heroImg : DEFAULT_HERO_IMG;
+    return {
+      updatedAt: new Date().toISOString(),
+      heroImg: safeHero,
+      movies: app.movies
+    };
+  }
+
+  function applyPublicCatalogPayload(payload) {
+    if (!payload || typeof payload !== 'object') return false;
+    var changed = false;
+    if (Array.isArray(payload.movies)) {
+      app.movies = payload.movies;
+      saveJson(KEYS.movies, app.movies);
+      changed = true;
+    }
+    if (payload.heroImg && typeof payload.heroImg === 'string') {
+      app.heroImg = payload.heroImg;
+      saveJson(KEYS.heroImg, app.heroImg);
+      applyHeroImage();
+      changed = true;
+    }
+    if (changed) {
+      renderMovies();
+      if (isAdminLoggedIn()) renderAdminAll();
+    }
+    return changed;
+  }
+
+  function saveCloudInputs() {
+    var urlInp = byId('cloudBinUrl');
+    var keyInp = byId('cloudBinKey');
+    if (urlInp) app.cloudUrl = urlInp.value.trim();
+    if (keyInp) app.cloudKey = keyInp.value.trim();
+    saveJson(KEYS.cloudUrl, app.cloudUrl);
+    saveJson(KEYS.cloudKey, app.cloudKey);
+  }
+
+  function setCloudStatus(msg, isErr) {
+    var el = byId('cloudSyncStatus');
+    if (!el) return;
+    el.style.color = isErr ? '#f87171' : '#34d399';
+    el.textContent = msg;
+  }
+
+  function downloadPublicJson() {
+    var data = getPublicCatalogPayload();
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'data.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast('data.json татагдлаа.');
+  }
+
+  function pushToCloudBin(showToast) {
+    saveCloudInputs();
+    var targetUrl = getEffectiveCloudUrl();
+    if (!targetUrl) {
+      if (showToast) toast('Firebase Database URL оруулна уу.');
+      return Promise.resolve(false);
+    }
+    var isFirebase = isFirebaseRestUrl(targetUrl);
+    if (!isFirebase && !app.cloudKey) {
+      if (showToast) toast('API Key оруулна уу.');
+      return Promise.resolve(false);
+    }
+
+    setCloudStatus('Firebase руу хадгалж байна...', false);
+    var headers = { 'Content-Type': 'application/json' };
+    if (!isFirebase && app.cloudKey) headers['X-Master-Key'] = app.cloudKey;
+
+    return fetch(targetUrl, {
+      method: 'PUT',
+      headers: headers,
+      body: JSON.stringify(getPublicCatalogPayload())
+    }).then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      setCloudStatus('Firebase-д хадгалагдлаа (' + new Date().toLocaleTimeString() + ').', false);
+      if (showToast) toast('Firebase-д амжилттай хадгалагдлаа.');
+      return true;
+    }).catch(function(err) {
+      setCloudStatus('Хадгалалт амжилтгүй: ' + (err && err.message ? err.message : err), true);
+      if (showToast) toast('Firebase холболт амжилтгүй боллоо.');
+      return false;
+    });
+  }
+
+  function pullFromCloudBin(showToast) {
+    saveCloudInputs();
+    var targetUrl = getEffectiveCloudUrl();
+    if (!targetUrl) {
+      if (showToast) toast('Firebase Database URL оруулна уу.');
+      return Promise.resolve(false);
+    }
+    var isFirebase = isFirebaseRestUrl(targetUrl);
+    var headers = { 'Content-Type': 'application/json' };
+    if (!isFirebase && app.cloudKey) headers['X-Master-Key'] = app.cloudKey;
+
+    var sep = targetUrl.indexOf('?') > -1 ? '&' : '?';
+    var fetchUrl = isFirebase ? (targetUrl + sep + 't=' + Date.now()) : targetUrl;
+
+    return fetch(fetchUrl, { headers: headers, cache: 'no-store' }).then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function(body) {
+      var payload = body && body.record ? body.record : body;
+      applyPublicCatalogPayload(payload);
+      setCloudStatus('Firebase-ээс шинэчлэгдлээ.', false);
+      if (showToast) toast('Firebase-ээс татагдлаа.');
+      return true;
+    }).catch(function(err) {
+      if (showToast) {
+        setCloudStatus('Таталт амжилтгүй: ' + (err && err.message ? err.message : err), true);
+        toast('Firebase-ээс татаж чадсангүй.');
+      }
+      return false;
+    });
+  }
+
+  function loadPublicJsonFromRepo() {
+    return fetch('./data.json?t=' + Date.now(), { cache: 'no-store' }).then(function(res) {
+      if (!res.ok) return false;
+      return res.json().then(function(json) {
+        return applyPublicCatalogPayload(json);
+      });
+    }).catch(function() {
+      return false;
+    });
+  }
+
+  function extractYouTubeId(url) {
+    if (!url) return '';
+    var m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/);
+    return m ? m[1] : '';
+  }
+
+  function generateDirectTitle(type) {
+    var bank = DIRECT_NAME_BANK[type] || DIRECT_NAME_BANK.short;
+    var idx = (nameCounter + app.movies.length) % bank.length;
+    var seq = nameCounter++;
+    var base = bank[idx];
+    return seq > 1 ? (base + ' #' + seq) : base;
+  }
+
+  function buildAutoTitle(url, type) {
+    var ytId = extractYouTubeId(url);
+    if (ytId) return 'YouTube Видео (' + ytId + ')';
+    try {
+      var part = decodeURIComponent(String(url || '').split('?')[0].split('/').pop() || '');
+      var clean = part.replace(/\.(mp4|m3u8|webm|mkv|mov|avi)$/i, '').replace(/[_-]+/g, ' ').trim();
+      if (clean && !/^(blob|video|stream|watch|index|file)$/i.test(clean)) return clean;
+    } catch (_) {}
+    return generateDirectTitle(type);
+  }
+
+  function buildSmartPosterByTitleAndType(title, type) {
+    var pool = POSTER_POOL[type] || POSTER_POOL.short;
+    var seed = hashText((title || '') + '|' + (type || 'short'));
+    return pool[seed % pool.length];
+  }
+
+  function buildAutoPoster(url, type, title) {
+    var ytId = extractYouTubeId(url);
+    if (ytId) return 'https://img.youtube.com/vi/' + ytId + '/hqdefault.jpg';
+    return buildSmartPosterByTitleAndType(title, type);
+  }
+
+  function giveDirectMovieName() {
+    var urlEl = byId('vidUrl');
+    var titleEl = byId('vidTitle');
+    var typeEl = byId('vidType');
+    var posterEl = byId('vidPoster');
+    var metaEl = byId('vidMeta');
+
+    var type = (typeEl && typeEl.value) || 'short';
+    var url = urlEl ? urlEl.value.trim() : '';
+    var chosenTitle = generateDirectTitle(type);
+
+    if (titleEl) titleEl.value = chosenTitle;
+    if (posterEl) posterEl.value = buildAutoPoster(url, type, chosenTitle);
+    if (metaEl && !metaEl.value.trim()) {
+      metaEl.value = type === 'movie' ? '1080p \u2022 Бүтэн' : (type === 'series' ? '1080p \u2022 Анги' : '1080p \u2022 Драма');
+    }
+    toast('Шууд нэр өгөгдлөө: "' + chosenTitle + '"');
+  }
+
+  function handleMediaInputAutoFill(forcePoster) {
+    var urlEl = byId('vidUrl');
+    var titleEl = byId('vidTitle');
+    var typeEl = byId('vidType');
+    var posterEl = byId('vidPoster');
+    var metaEl = byId('vidMeta');
+
+    var url = urlEl ? urlEl.value.trim() : '';
+    var type = (typeEl && typeEl.value) || 'short';
+
+    if (titleEl && !titleEl.value.trim() && url) {
+      titleEl.value = buildAutoTitle(url, type);
+    }
+    var titleVal = titleEl ? titleEl.value.trim() : '';
+
+    if (posterEl && (forcePoster || !posterEl.value.trim())) {
+      posterEl.value = buildAutoPoster(url, type, titleVal);
+    }
+    if (metaEl && !metaEl.value.trim()) {
+      metaEl.value = type === 'movie' ? '1080p \u2022 Бүтэн' : (type === 'series' ? '1080p \u2022 Анги' : '1080p \u2022 Драма');
+    }
+  }
+
+  function autoDetectTitleAndPoster() {
+    var urlEl = byId('vidUrl');
+    var titleEl = byId('vidTitle');
+    var typeEl = byId('vidType');
+    var posterEl = byId('vidPoster');
+
+    var url = urlEl ? urlEl.value.trim() : '';
+    var type = (typeEl && typeEl.value) || 'short';
+    var titleVal = (titleEl && titleEl.value.trim()) || buildAutoTitle(url, type);
+
+    if (titleEl) titleEl.value = titleVal;
+    if (posterEl) posterEl.value = buildAutoPoster(url, type, titleVal);
+    toast('Нэр ("' + titleVal + '") болон зураг танигдлаа.');
+  }
+
+  function setupDragAndDrop() {
+    var zone = byId('movieDropZone');
+    if (!zone) return;
+
+    zone.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      zone.classList.add('drag-over');
+    });
+
+    zone.addEventListener('dragleave', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      zone.classList.remove('drag-over');
+    });
+
+    zone.addEventListener('drop', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      zone.classList.remove('drag-over');
+
+      var dt = e.dataTransfer;
+      if (!dt) return;
+
+      var droppedText = (dt.getData('text/uri-list') || dt.getData('text/plain') || '').trim();
+      var droppedFile = dt.files && dt.files[0];
+
+      var urlEl = byId('vidUrl');
+      var titleEl = byId('vidTitle');
+      var typeEl = byId('vidType');
+      var type = (typeEl && typeEl.value) || 'short';
+
+      if (droppedText && /^https?:\/\//i.test(droppedText)) {
+        if (urlEl) urlEl.value = droppedText;
+        if (titleEl) titleEl.value = buildAutoTitle(droppedText, type);
+        handleMediaInputAutoFill(true);
+        toast('Холбоос, нэр, зураг танигдлаа.');
+        return;
+      }
+
+      if (droppedFile) {
+        var cleanName = droppedFile.name.replace(/\.(mp4|m3u8|webm|mkv|avi|mov)$/i, '').replace(/[_-]+/g, ' ').trim();
+        if (titleEl) titleEl.value = cleanName || generateDirectTitle(type);
+        if (droppedFile.type && droppedFile.type.indexOf('video/') === 0 && urlEl) {
+          urlEl.value = URL.createObjectURL(droppedFile);
+        }
+        handleMediaInputAutoFill(true);
+        toast('Файл/нэр болон зураг бөглөгдлөө.');
+      }
+    });
+  }
+
+  function addSingleMovie() {
+    if (!isAdminLoggedIn()) return openAuthModal('login');
+    var urlEl = byId('vidUrl');
+    var titleEl = byId('vidTitle');
+    var typeEl = byId('vidType');
+    var metaEl = byId('vidMeta');
+    var posterEl = byId('vidPoster');
+    var vipEl = byId('vidVipOnly');
+
+    var url = urlEl ? urlEl.value.trim() : '';
+    var type = (typeEl && typeEl.value) || 'short';
+    var title = (titleEl && titleEl.value.trim()) || generateDirectTitle(type);
+    var meta = (metaEl && metaEl.value.trim()) || '1080p';
+    var poster = (posterEl && posterEl.value.trim()) || buildAutoPoster(url, type, title);
+    var vip = vipEl && vipEl.checked ? 1 : 0;
+
+    if (!url) return toast('Видео эсвэл YouTube холбоос оруулна уу.');
+
+    app.movies.unshift({
+      i: 'm' + Date.now().toString(36),
+      t: title,
+      c: type,
+      m: meta,
+      u: url,
+      p: poster,
+      v: vip
+    });
+
+    saveJson(KEYS.movies, app.movies);
+    if (urlEl) urlEl.value = '';
+    if (titleEl) titleEl.value = '';
+    if (posterEl) posterEl.value = '';
+    renderMovies();
+    renderAdminAll();
+    pushToCloudBin(false);
+    toast('Кино нэмэгдэж Firebase-д хадгалагдлаа.');
+  }
+
+  function bulkImportMovies(count) {
+    if (!isAdminLoggedIn()) return openAuthModal('login');
+    var n = Number(count) || 10;
+    var types = ['short', 'movie', 'series'];
+    var sampleStreams = [
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4'
+    ];
+
+    var startIndex = app.movies.length + 1;
+    var batch = [];
+    for (var k = 0; k < n; k++) {
+      var idx = startIndex + k;
+      var cat = types[k % types.length];
+      var bank = DIRECT_NAME_BANK[cat] || DIRECT_NAME_BANK.short;
+      var label = bank[idx % bank.length] + ' #' + idx;
+      batch.push({
+        i: 'm' + (Date.now() + k).toString(36),
+        t: label,
+        c: cat,
+        m: '1080p',
+        u: sampleStreams[k % sampleStreams.length],
+        p: buildSmartPosterByTitleAndType(label, cat),
+        v: 1
+      });
+    }
+
+    app.movies = batch.concat(app.movies);
+    saveJson(KEYS.movies, app.movies);
+    renderMovies();
+    renderAdminAll();
+    pushToCloudBin(false);
+    toast(n + ' кино нэмэгдэж Firebase-д хадгалагдлаа.');
+  }
+
+  function deleteMovie(id) {
+    if (!isAdminLoggedIn()) return;
+    app.movies = app.movies.filter(function(x) { return x.i !== id; });
+    saveJson(KEYS.movies, app.movies);
+    renderMovies();
+    renderAdminAll();
+    pushToCloudBin(false);
+    toast('Устгагдлаа.');
+  }
+
+  function syncManualAmountSuggestion() {
+    var mo = Number((byId('payMonths') && byId('payMonths').value) || 1);
+    var amtEl = byId('payManualAmount');
+    if (amtEl && !amtEl.value.trim()) amtEl.value = '$' + mo;
+  }
+
+  function recordManualPayment() {
+    if (!isAdminLoggedIn()) return openAuthModal('login');
+    var emailRaw = ((byId('payUserEmail') && byId('payUserEmail').value) || '').trim();
+    var months = Number((byId('payMonths') && byId('payMonths').value) || 1);
+    var amountText = ((byId('payManualAmount') && byId('payManualAmount').value) || '').trim() || ('$' + months);
+    var startDate = ((byId('payStartDate') && byId('payStartDate').value) || '').trim() || todayStr();
+    var note = ((byId('payNote') && byId('payNote').value) || '').trim();
+
+    if (!emailRaw || emailRaw.indexOf('@') === -1) return toast('Зөв имэйл хаяг бичнэ үү.');
+
+    var key = emailRaw.toLowerCase();
+    var expiresAt = addMonthsIso(startDate, months);
+
+    if (!app.users[key]) {
+      app.users[key] = { email: emailRaw, password: 'User123!', months: months, expiresAt: expiresAt, createdAt: todayStr() };
+    } else {
+      app.users[key].months = months;
+      app.users[key].expiresAt = expiresAt;
+    }
+
+    app.payments.unshift({
+      id: 'p' + Date.now().toString(36),
+      e: emailRaw,
+      mo: months,
+      amt: amountText,
+      s: startDate,
+      exp: expiresAt,
+      n: note
+    });
+
+    saveJson(KEYS.users, app.users);
+    saveJson(KEYS.payments, app.payments);
+
+    if (app.session && (app.session.email || '').toLowerCase() === key) {
+      app.session.expiresAt = expiresAt;
+      saveJson(KEYS.session, app.session);
+    }
+
+    if (byId('payNote')) byId('payNote').value = '';
+    refreshUserUI();
+    renderMovies();
+    renderAdminAll();
+    toast(emailRaw + ' \u2022 ' + months + ' сар (' + amountText + ') эрх олгогдлоо.');
+  }
+
+  function handleHeroFileSelect(event) {
+    if (!isAdminLoggedIn()) return openAuthModal('login');
+    var file = event && event.target && event.target.files && event.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function() {
+      var dataUrl = String(reader.result || '');
+      if (dataUrl.indexOf('data:image/') !== 0) return toast('Зөв зураг файл сонгоно уу.');
+      var inp = byId('heroCustomImgInput');
+      if (inp) inp.value = dataUrl;
+      var img = byId('heroPosterImg');
+      if (img) img.src = dataUrl;
+      toast('Зураг сонгогдлоо. "Зураг тавих" дарж хадгална уу.');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function saveHeroImage() {
+    if (!isAdminLoggedIn()) return openAuthModal('login');
+    var inp = byId('heroCustomImgInput');
+    var url = inp ? inp.value.trim() : '';
+    if (!url) return toast('Зургийн холбоос оруулах эсвэл зураг сонгоно уу.');
+    app.heroImg = url;
+    saveJson(KEYS.heroImg, url);
+    applyHeroImage();
+    pushToCloudBin(false);
+    toast('Арын том дэлгэцийн зураг хадгалагдлаа.');
+  }
+
+  function resetHeroImage() {
+    if (!isAdminLoggedIn()) return;
+    app.heroImg = DEFAULT_HERO_IMG;
+    saveJson(KEYS.heroImg, app.heroImg);
+    var inp = byId('heroCustomImgInput');
+    if (inp) inp.value = '';
+    applyHeroImage();
+    pushToCloudBin(false);
+    toast('Анхны зураг сэргээгдлээ.');
+  }
+
+  function applyHeroImage() {
+    var img = byId('heroPosterImg');
+    var statusEl = byId('heroImgStatus');
+    if (!img) return;
+    var target = app.heroImg || DEFAULT_HERO_IMG;
+    img.onerror = function() {
+      if (img.src !== DEFAULT_HERO_IMG) img.src = DEFAULT_HERO_IMG;
+    };
+    img.src = target;
+    if (statusEl) {
+      statusEl.style.color = '#a1a1aa';
+      statusEl.textContent = target === DEFAULT_HERO_IMG ? 'Анхны зураг идэвхтэй.' : 'Том дэлгэцийн зураг идэвхтэй.';
+    }
+  }
+
+  function saveAdminCredentials() {
+    if (!isAdminLoggedIn()) return;
+    var uEl = byId('newAdminUser');
+    var pEl = byId('newAdminPass');
+    var u = uEl ? uEl.value.trim() : '';
+    var p = pEl ? pEl.value.trim() : '';
+    if (!u || !p) return toast('Шинэ админ нэр болон нууц үг бичнэ үү.');
+    app.adminCreds = { u: u, p: p };
+    saveJson(KEYS.authCreds, app.adminCreds);
+    if (app.session && app.session.role === 'admin') {
+      app.session.name = u;
+      saveJson(KEYS.session, app.session);
+    }
+    if (uEl) uEl.value = '';
+    if (pEl) pEl.value = '';
+    refreshUserUI();
+    toast('Админ нэр, нууц үг хадгалагдлаа.');
+  }
+
+  function switchAuthMode(mode) {
+    authMode = mode;
+    var logBtn = byId('modeLoginTab');
+    var regBtn = byId('modeRegisterTab');
+    var submitBtn = byId('authSubmitBtn');
+    if (mode === 'register') {
+      if (regBtn) { regBtn.className = 'btn-gold'; regBtn.style.padding = '7px'; regBtn.style.border = ''; regBtn.style.background = ''; }
+      if (logBtn) { logBtn.className = 'btn-dark'; logBtn.style.padding = '7px'; logBtn.style.border = '0'; logBtn.style.background = 'transparent'; }
+      if (submitBtn) submitBtn.textContent = 'Имэйлээр бүртгүүлэх';
+    } else {
+      if (logBtn) { logBtn.className = 'btn-gold'; logBtn.style.padding = '7px'; logBtn.style.border = ''; logBtn.style.background = ''; }
+      if (regBtn) { regBtn.className = 'btn-dark'; regBtn.style.padding = '7px'; regBtn.style.border = '0'; regBtn.style.background = 'transparent'; }
+      if (submitBtn) submitBtn.textContent = 'Нэвтрэх';
+    }
+  }
+
+  function openAuthModal(mode) {
+    if (mode) switchAuthMode(mode);
+    var err = byId('authError');
+    if (err) { err.textContent = ''; err.classList.add('hidden'); }
+    var modal = byId('authModal');
+    if (modal) modal.classList.remove('hidden');
+    setTimeout(function() {
+      var idInp = byId('authIdentifier');
+      if (idInp) idInp.focus();
+    }, 50);
+  }
+
+  function closeModal(id) {
+    var el = byId(id);
+    if (el) el.classList.add('hidden');
+  }
+
+  function backdropClose(e, id) {
+    if (e && e.target && e.target.id === id) closeModal(id);
+  }
+
+  function submitAuth(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    autoCancelExpiredUsers();
+
+    var idInp = byId('authIdentifier');
+    var pwInp = byId('authPassword');
+    var errEl = byId('authError');
+
+    var idVal = idInp ? idInp.value.trim() : '';
+    var pwVal = pwInp ? pwInp.value : '';
+
+    function showErr(m) {
+      if (!errEl) return;
+      errEl.textContent = m;
+      errEl.classList.remove('hidden');
+    }
+
+    if (!idVal || !pwVal) return showErr('Нэр/имэйл болон нууц үгээ бүрэн оруулна уу.');
+
+    if (idVal.toLowerCase() === String(app.adminCreds.u || '').toLowerCase()) {
+      if (pwVal !== app.adminCreds.p) return showErr('Админ нууц үг буруу байна.');
+      app.session = { role: 'admin', name: app.adminCreds.u, email: 'admin@tgkino.local', expiresAt: null };
+      saveJson(KEYS.session, app.session);
+      closeModal('authModal');
+      if (pwInp) pwInp.value = '';
+      refreshUserUI();
+      setTab('admin');
+      toast('Админаар нэвтэрлээ.');
+      return;
+    }
+
+    var key = idVal.toLowerCase();
+    var existing = app.users[key];
+
+    if (authMode === 'register') {
+      if (existing) return showErr('Энэ имэйл бүртгэлтэй байна. "Нэвтрэх" горимоор орно уу.');
+      if (idVal.indexOf('@') === -1) return showErr('Бүртгүүлэхдээ зөв имэйл хаяг бичнэ үү.');
+      app.users[key] = { email: idVal, password: pwVal, months: 0, expiresAt: null, createdAt: todayStr() };
+      saveJson(KEYS.users, app.users);
+      app.session = { role: 'user', name: idVal, email: idVal, expiresAt: null };
+      saveJson(KEYS.session, app.session);
+      closeModal('authModal');
+      if (pwInp) pwInp.value = '';
+      refreshUserUI();
+      renderMovies();
+      toast('Имэйл бүртгэл үүслээ.');
+      return;
+    }
+
+    if (!existing) return showErr('Бүртгэл олдсонгүй. "Бүртгүүлэх" дарж бүртгүүлнэ үү.');
+    if (existing.password !== pwVal) return showErr('Нууц үг буруу байна.');
+
+    app.session = { role: 'user', name: existing.email, email: existing.email, expiresAt: existing.expiresAt || null };
+    saveJson(KEYS.session, app.session);
+    closeModal('authModal');
+    if (pwInp) pwInp.value = '';
+    refreshUserUI();
+    renderMovies();
+    toast('Амжилттай нэвтэрлээ.');
+  }
+
+  function logoutUser() {
+    app.session = null;
+    saveJson(KEYS.session, null);
+    if (app.tab === 'admin') app.tab = 'home';
+    refreshUserUI();
+    setTab('home');
+    toast('Гарлаа.');
+  }
+
+  function handleMobAuthClick() {
+    if (isAdminLoggedIn()) setTab('admin');
+    else openAuthModal('login');
+  }
+
+  function openAdminTab() {
+    if (!isAdminLoggedIn()) return openAuthModal('login');
+    setTab('admin');
+  }
+
+  function openCodeModal() {
+    autoCancelExpiredUsers();
+    var box = byId('userSubStatusBox');
+    if (box) {
+      if (!app.session) {
+        box.textContent = 'Та нэвтрээгүй байна. Имэйлээр бүртгүүлж эсвэл нэвтэрч сарын эрхээ шалгана уу.';
+      } else if (isAdminLoggedIn()) {
+        box.textContent = 'Админ эрх идэвхтэй (' + app.session.name + ')';
+      } else if (hasActiveSubscription()) {
+        box.textContent = 'Идэвхтэй эрхтэй: ' + app.session.email + ' \u2022 Дуусах огноо: ' + formatYmd(app.session.expiresAt);
+      } else {
+        box.textContent = 'Бүртгэлтэй: ' + app.session.email + ' \u2022 Сарын эрх идэвхжээгүй эсвэл дууссан байна.';
+      }
+    }
+    var m = byId('codeModal');
+    if (m) m.classList.remove('hidden');
+  }
+
+  function triggerInstallOrGuide() {
+    if (deferredPrompt) {
+      installDeferredPrompt();
+      return;
+    }
+    var area = byId('installActionArea');
+    if (area) area.classList.add('hidden');
+    var m = byId('installModal');
+    if (m) m.classList.remove('hidden');
+  }
+
+  function installDeferredPrompt() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.finally(function() {
+      deferredPrompt = null;
+      closeModal('installModal');
+    });
+  }
+
+  function refreshUserUI() {
+    autoCancelExpiredUsers();
+    var authBtn = byId('authBtn');
+    var logoutBtn = byId('logoutBtn');
+    var userChip = byId('userChip');
+    var userChipText = byId('userChipText');
+    var vipBadge = byId('vipBadge');
+    var topAdminBtn = byId('topAdminBtn');
+    var mobLabel = byId('mobAuthLabel');
+
+    if (app.session) {
+      if (authBtn) authBtn.classList.add('hidden');
+      if (logoutBtn) logoutBtn.classList.remove('hidden');
+      if (userChip) userChip.classList.add('show');
+      if (userChipText) userChipText.textContent = app.session.name || app.session.email;
+      if (vipBadge) vipBadge.classList.toggle('hidden', !hasActiveSubscription());
+      if (topAdminBtn) topAdminBtn.classList.toggle('hidden', !isAdminLoggedIn());
+      if (mobLabel) mobLabel.textContent = isAdminLoggedIn() ? 'Админ' : 'Профайл';
+    } else {
+      if (authBtn) authBtn.classList.remove('hidden');
+      if (logoutBtn) logoutBtn.classList.add('hidden');
+      if (userChip) userChip.classList.remove('show');
+      if (vipBadge) vipBadge.classList.add('hidden');
+      if (topAdminBtn) topAdminBtn.classList.add('hidden');
+      if (mobLabel) mobLabel.textContent = 'Админ';
+    }
+  }
+
+  function setTab(tab) {
+    if (tab === 'admin' && !isAdminLoggedIn()) return openAuthModal('login');
+    app.tab = tab;
+
+    var catalogSec = byId('catalogSection');
+    var adminSec = byId('adminSection');
+    var heroSec = byId('heroSection');
+    var filterBar = byId('filterBar');
+
+    if (tab === 'admin') {
+      if (catalogSec) catalogSec.classList.add('hidden');
+      if (heroSec) heroSec.classList.add('hidden');
+      if (filterBar) filterBar.classList.add('hidden');
+      if (adminSec) adminSec.classList.remove('hidden');
+      renderAdminAll();
+    } else {
+      if (adminSec) adminSec.classList.add('hidden');
+      if (heroSec) heroSec.classList.remove('hidden');
+      if (filterBar) filterBar.classList.remove('hidden');
+      if (catalogSec) catalogSec.classList.remove('hidden');
+      renderMovies();
+    }
+
+    var mobBtns = document.querySelectorAll('.mob-btn');
+    for (var i = 0; i < mobBtns.length; i++) {
+      var b = mobBtns[i];
+      b.classList.toggle('active', b.getAttribute('data-mob') === tab);
+    }
+  }
+
+  function filterMovies(cat) {
+    app.category = cat || 'all';
+    if (app.tab === 'admin') setTab('home');
+    var pills = document.querySelectorAll('.cat-pill');
+    for (var i = 0; i < pills.length; i++) {
+      var b = pills[i];
+      b.classList.toggle('active', b.getAttribute('data-cat') === app.category);
+    }
+    renderMovies();
+  }
+
+  function catName(c) {
+    return c === 'movie' ? 'Бүтэн кино' : (c === 'series' ? 'Цуврал' : 'Богино драма');
+  }
+
+  function renderMovies() {
+    var grid = byId('mediaGrid');
+    var countEl = byId('itemCountLabel');
+    var searchInp = byId('searchInput');
+    var q = (searchInp && searchInp.value ? searchInp.value : '').trim().toLowerCase();
+
+    var list = app.movies.filter(function(m) {
+      var okCat = app.category === 'all' || m.c === app.category;
+      var okQ = !q || String(m.t || '').toLowerCase().indexOf(q) > -1 || String(m.m || '').toLowerCase().indexOf(q) > -1;
+      return okCat && okQ;
+    });
+
+    if (countEl) countEl.textContent = list.length + ' кино';
+    if (!grid) return;
+
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty-box">Одоогоор кино нэмэгдээгүй байна. Админаар нэвтэрч шинэ кино нэмнэ үү.</div>';
+      return;
+    }
+
+    var unlocked = hasActiveSubscription();
+    grid.innerHTML = list.map(function(m) {
+      var locked = m.v && !unlocked;
+      var fallbackImg = buildSmartPosterByTitleAndType(m.t, m.c);
+      var vipHtml = m.v ? ('<span class="' + (locked ? 'badge-lock' : 'badge-vip') + '">VIP</span>') : '';
+      return (
+        '<article class="card" onclick="openMoviePlayer(\'' + escapeAttr(m.i) + '\')">' +
+          '<div class="card-poster">' +
+            '<img src="' + escapeAttr(m.p || fallbackImg) + '" data-fallback="' + escapeAttr(fallbackImg) + '" onerror="if(this.src!==this.dataset.fallback)this.src=this.dataset.fallback" alt="' + escapeAttr(m.t) + '" loading="lazy" style="' + (locked ? 'opacity:0.65;' : '') + '">' +
+            '<div class="card-badges">' +
+              '<span class="badge-cat">' + catName(m.c) + '</span>' +
+              vipHtml +
+            '</div>' +
+          '</div>' +
+          '<div class="card-body">' +
+            '<h3 class="card-title">' + escapeHtml(m.t) + '</h3>' +
+            '<p class="card-meta">' + escapeHtml(m.m || '') + '</p>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+  }
+
+  function openMoviePlayer(id) {
+    var m = null;
+    for (var i = 0; i < app.movies.length; i++) {
+      if (app.movies[i].i === id) { m = app.movies[i]; break; }
+    }
+    if (!m) return;
+    if (m.v && !hasActiveSubscription()) {
+      toast('Энэ киног үзэхийн тулд сарын эрхтэй имэйлээр нэвтэрнэ үү.');
+      return openCodeModal();
+    }
+
+    var tEl = byId('playerTitle');
+    var mEl = byId('playerMeta');
+    var pModal = byId('playerModal');
+    if (tEl) tEl.textContent = m.t;
+    if (mEl) mEl.textContent = catName(m.c) + ' \u2022 ' + (m.m || '');
+    if (pModal) pModal.classList.remove('hidden');
+
+    var ytFrame = byId('ytPlayer');
+    var vidEl = byId('videoPlayer');
+    if (hlsPlayer) { hlsPlayer.destroy(); hlsPlayer = null; }
+
+    var ytId = extractYouTubeId(m.u);
+    if (ytId) {
+      if (vidEl) vidEl.pause();
+      if (vidEl) vidEl.classList.add('hidden');
+      if (ytFrame) {
+        ytFrame.classList.remove('hidden');
+        ytFrame.src = 'https://www.youtube.com/embed/' + ytId + '?autoplay=1';
+      }
+      return;
+    }
+
+    if (ytFrame) { ytFrame.src = ''; ytFrame.classList.add('hidden'); }
+    if (vidEl) {
+      vidEl.classList.remove('hidden');
+      if (String(m.u || '').indexOf('.m3u8') > -1 && window.Hls && window.Hls.isSupported()) {
+        hlsPlayer = new window.Hls();
+        hlsPlayer.loadSource(m.u);
+        hlsPlayer.attachMedia(vidEl);
+        hlsPlayer.on(window.Hls.Events.MANIFEST_PARSED, function() { vidEl.play().catch(function() {}); });
+      } else {
+        vidEl.src = m.u;
+        vidEl.play().catch(function() {});
+      }
+    }
+  }
+
+  function closePlayer() {
+    var ytFrame = byId('ytPlayer');
+    var vidEl = byId('videoPlayer');
+    if (hlsPlayer) { hlsPlayer.destroy(); hlsPlayer = null; }
+    if (ytFrame) { ytFrame.src = ''; ytFrame.classList.add('hidden'); }
+    if (vidEl) { vidEl.pause(); vidEl.removeAttribute('src'); vidEl.load(); }
+    closeModal('playerModal');
+  }
+
+  function renderAdminAll() {
+    if (!isAdminLoggedIn()) return;
+    autoCancelExpiredUsers();
+
+    var quotaEl = byId('storageQuotaInfo');
+    if (quotaEl) {
+      var bytes = JSON.stringify({ m: app.movies, u: app.users, p: app.payments }).length;
+      quotaEl.textContent = 'Одоогийн өгөгдлийн хэмжээ: ~' + (bytes / 1024).toFixed(1) + ' KB \u2022 Нийт ' + app.movies.length + ' кино';
+    }
+
+    var dl = byId('registeredEmailsList');
+    if (dl) {
+      dl.innerHTML = Object.keys(app.users).map(function(k) {
+        return '<option value="' + escapeAttr(app.users[k].email) + '"></option>';
+      }).join('');
+    }
+
+    var payEl = byId('paymentsLog');
+    if (payEl) {
+      payEl.innerHTML = app.payments.length
+        ? app.payments.slice(0, 12).map(function(p) {
+            return (
+              '<div class="list-item">' +
+                '<div>' +
+                  '<div style="font-weight:700;color:#fff;">' + escapeHtml(p.e) + ' \u2022 <span style="color:var(--gold);">' + escapeHtml(p.amt) + '</span> (' + p.mo + ' сар)</div>' +
+                  '<div style="font-size:10px;color:var(--muted);">' + escapeHtml(p.s) + ' &rarr; ' + formatYmd(p.exp) + (p.n ? ' \u2022 ' + escapeHtml(p.n) : '') + '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('')
+        : '<div class="list-item" style="color:var(--muted);">Төлбөрийн бичлэг байхгүй.</div>';
+    }
+
+    var usersEl = byId('adminUsersList');
+    if (usersEl) {
+      var keys = Object.keys(app.users);
+      var now = Date.now();
+      usersEl.innerHTML = keys.length
+        ? keys.map(function(k) {
+            var u = app.users[k];
+            var active = u.expiresAt && new Date(u.expiresAt).getTime() > now;
+            return (
+              '<div class="list-item">' +
+                '<div>' +
+                  '<div style="font-weight:700;color:#fff;">' + escapeHtml(u.email) + '</div>' +
+                  '<div style="font-size:10px;color:' + (active ? '#34d399' : '#71717a') + ';">' + (active ? ('Идэвхтэй (' + (u.months || 1) + ' сар \u2022 ' + formatYmd(u.expiresAt) + ')') : 'Идэвхгүй') + '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('')
+        : '<div class="list-item" style="color:var(--muted);">Бүртгэлтэй имэйл байхгүй.</div>';
+    }
+
+    var movEl = byId('adminMoviesList');
+    if (movEl) {
+      movEl.innerHTML = app.movies.length
+        ? app.movies.map(function(m) {
+            return (
+              '<div class="list-item">' +
+                '<div style="min-width:0;">' +
+                  '<div style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(m.t) + '</div>' +
+                  '<div style="font-size:10px;color:var(--muted);">' + catName(m.c) + ' \u2022 ' + escapeHtml(m.m || '') + '</div>' +
+                '</div>' +
+                '<button type="button" class="btn-del" onclick="deleteMovie(\'' + escapeAttr(m.i) + '\')">Устгах</button>' +
+              '</div>'
+            );
+          }).join('')
+        : '<div class="list-item" style="color:var(--muted);">Кино байхгүй.</div>';
+    }
+  }
+
+  window.setTab = setTab;
+  window.filterMovies = filterMovies;
+  window.openAdminTab = openAdminTab;
+  window.openAuthModal = openAuthModal;
+  window.switchAuthMode = switchAuthMode;
+  window.submitAuth = submitAuth;
+  window.logoutUser = logoutUser;
+  window.handleMobAuthClick = handleMobAuthClick;
+  window.openCodeModal = openCodeModal;
+  window.triggerInstallOrGuide = triggerInstallOrGuide;
+  window.installDeferredPrompt = installDeferredPrompt;
+  window.closeModal = closeModal;
+  window.backdropClose = backdropClose;
+  window.renderMovies = renderMovies;
+  window.openMoviePlayer = openMoviePlayer;
+  window.closePlayer = closePlayer;
+  window.downloadPublicJson = downloadPublicJson;
+  window.pushToCloudBin = pushToCloudBin;
+  window.pullFromCloudBin = pullFromCloudBin;
+  window.giveDirectMovieName = giveDirectMovieName;
+  window.handleMediaInputAutoFill = handleMediaInputAutoFill;
+  window.autoDetectTitleAndPoster = autoDetectTitleAndPoster;
+  window.addSingleMovie = addSingleMovie;
+  window.bulkImportMovies = bulkImportMovies;
+  window.deleteMovie = deleteMovie;
+  window.syncManualAmountSuggestion = syncManualAmountSuggestion;
+  window.recordManualPayment = recordManualPayment;
+  window.handleHeroFileSelect = handleHeroFileSelect;
+  window.saveHeroImage = saveHeroImage;
+  window.resetHeroImage = resetHeroImage;
+  window.saveAdminCredentials = saveAdminCredentials;
+
+  window.addEventListener('dragover', function(e) { e.preventDefault(); });
+  window.addEventListener('drop', function(e) { e.preventDefault(); });
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    var area = byId('installActionArea');
+    if (area) area.classList.remove('hidden');
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    app.adminCreds = loadJson(KEYS.authCreds, { u: DEFAULT_ADMIN_USER, p: DEFAULT_ADMIN_PASS });
+    app.session = loadJson(KEYS.session, null);
+    app.users = loadJson(KEYS.users, {});
+    app.movies = loadJson(KEYS.movies, []);
+    app.payments = loadJson(KEYS.payments, []);
+    app.heroImg = loadJson(KEYS.heroImg, DEFAULT_HERO_IMG);
+    app.cloudUrl = loadJson(KEYS.cloudUrl, DEFAULT_CLOUD_URL) || DEFAULT_CLOUD_URL;
+    app.cloudKey = loadJson(KEYS.cloudKey, DEFAULT_CLOUD_KEY) || DEFAULT_CLOUD_KEY;
+
+    var cloudUrlEl = byId('cloudBinUrl');
+    var cloudKeyEl = byId('cloudBinKey');
+    if (cloudUrlEl && app.cloudUrl) cloudUrlEl.value = app.cloudUrl;
+    if (cloudKeyEl && app.cloudKey) cloudKeyEl.value = app.cloudKey;
+
+    var startEl = byId('payStartDate');
+    if (startEl && !startEl.value) startEl.value = todayStr();
+
+    var heroInp = byId('heroCustomImgInput');
+    if (heroInp && app.heroImg && app.heroImg !== DEFAULT_HERO_IMG && app.heroImg.indexOf('data:') !== 0) {
+      heroInp.value = app.heroImg;
+    }
+
+    setupDragAndDrop();
+    autoCancelExpiredUsers();
+    applyHeroImage();
+    refreshUserUI();
+    filterMovies('all');
+
+    loadPublicJsonFromRepo().then(function() {
+      if (getEffectiveCloudUrl()) {
+        pullFromCloudBin(false);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
