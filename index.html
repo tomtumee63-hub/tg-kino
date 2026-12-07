@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="mn" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0b0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TG КИНО СУВАГ">
+<title>TG КИНО СУВАГ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        bg: '#0b0b0f',
+        surface: '#14141c',
+        surface2: '#1d1d29',
+        border: '#2b2b3d',
+        gold: '#f5b700',
+        gold2: '#ffd043'
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #0b0b0f;
+    color: #f3f4f6;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding-bottom: 80px;
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+
+<header class="sticky top-0 z-30 bg-[#0b0b0f]/95 backdrop-blur border-b border-border">
+  <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button type="button" onclick="setTab('home')" class="flex items-center gap-2.5 text-left shrink-0 cursor-pointer">
+        <div class="w-9 h-9 rounded-xl bg-gold text-black font-black flex items-center justify-center text-base shadow">▶</div>
+        <div>
+          <div class="font-extrabold text-sm sm:text-base tracking-wide text-white leading-none">TG КИНО СУВАГ</div>
+          <div class="text-[10px] text-zinc-400 mt-0.5 hidden sm:block">720p / 1080p • Кино &amp; Цуврал</div>
+        </div>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-1 ml-4">
+        <button type="button" data-nav="home" onclick="setTab('home')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold text-zinc-300 hover:text-white hover:bg-surface2 cursor-pointer">Нүүр</button>
+        <button type="button" data-nav="movies" onclick="filterMovies('movie')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold text-zinc-300 hover:text-white hover:bg-surface2 cursor-pointer">Бүтэн кино</button>
+        <button type="button" data-nav="series" onclick="filterMovies('series')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold text-zinc-300 hover:text-white hover:bg-surface2 cursor-pointer">Цуврал</button>
+        <button type="button" data-nav="shorts" onclick="filterMovies('short')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold text-zinc-300 hover:text-white hover:bg-surface2 cursor-pointer">Богино драма</button>
+        <button type="button" id="topAdminBtn" onclick="openAdminTab()" class="hidden px-3 py-1.5 rounded-lg text-sm font-bold text-gold hover:bg-surface2 cursor-pointer">Админ</button>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <div id="userChip" class="hidden sm:flex items-center gap-2 bg-surface border border-border rounded-full px-3 py-1 text-xs">
+        <span id="userChipText" class="text-zinc-200 font-medium truncate max-w-[140px]"></span>
+        <span id="vipBadge" class="hidden px-1.5 py-0.5 rounded bg-gold/20 text-gold font-bold text-[10px]">VIP</span>
+      </div>
+      <button type="button" id="authBtn" onclick="openAuthModal('login')" class="px-3.5 py-1.5 rounded-xl bg-gold hover:bg-gold2 text-black font-extrabold text-xs sm:text-sm transition cursor-pointer">
+        Нэвтрэх
+      </button>
+      <button type="button" id="logoutBtn" onclick="logoutUser()" class="hidden px-3 py-1.5 rounded-xl bg-surface2 hover:bg-zinc-700 text-zinc-200 font-semibold text-xs border border-border cursor-pointer">
+        Гарах
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 pt-4 space-y-6">
+  <section id="heroSection" class="relative rounded-2xl overflow-hidden border border-border bg-surface">
+    <div class="aspect-[16/10] sm:aspect-[21/9] w-full bg-zinc-950 relative">
+      <img id="heroPosterImg" src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1400&q=80" alt="TG КИНО СУВАГ" class="w-full h-full object-cover opacity-65">
+      <div class="absolute inset-0 bg-gradient-to-t from-[#0b0b0f] via-[#0b0b0f]/55 to-transparent"></div>
+      <div class="absolute bottom-0 left-0 right-0 p-4 sm:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="max-w-xl space-y-2">
+          <span class="inline-block px-2.5 py-1 rounded-md bg-gold text-black font-extrabold text-[11px] uppercase tracking-wider">TG КИНО СУВАГ</span>
+          <h1 id="heroTitle" class="text-xl sm:text-3xl font-black text-white leading-tight">TG КИНО СУВАГ</h1>
+          <p id="heroDesc" class="text-xs sm:text-sm text-zinc-300 line-clamp-2">720p болон 1080p чанартай кино, цуврал, богино драма.</p>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button type="button" onclick="openCodeModal()" class="px-4 py-2.5 rounded-xl bg-gold hover:bg-gold2 text-black font-extrabold text-sm shadow cursor-pointer">
+            Эрхийн код
+          </button>
+          <button type="button" id="heroInstallBtn" onclick="triggerInstallOrGuide()" class="px-4 py-2.5 rounded-xl bg-surface2/95 hover:bg-zinc-700 text-white font-bold text-sm border border-border cursor-pointer">
+            App суулгах
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="filterBar" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      <button type="button" data-cat="all" onclick="filterMovies('all')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-gold text-black shrink-0 cursor-pointer">Бүгд</button>
+      <button type="button" data-cat="short" onclick="filterMovies('short')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-surface2 text-zinc-200 hover:bg-zinc-700 shrink-0 cursor-pointer">Богино драма</button>
+      <button type="button" data-cat="movie" onclick="filterMovies('movie')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-surface2 text-zinc-200 hover:bg-zinc-700 shrink-0 cursor-pointer">Бүтэн кино</button>
+      <button type="button" data-cat="series" onclick="filterMovies('series')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-surface2 text-zinc-200 hover:bg-zinc-700 shrink-0 cursor-pointer">Цуврал</button>
+    </div>
+
+    <div class="relative w-full sm:w-72">
+      <input id="searchInput" type="search" oninput="renderMovies()" placeholder="Кино, цуврал хайх..." class="w-full bg-surface border border-border rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold">
+    </div>
+  </section>
+
+  <section id="catalogSection">
+    <div class="flex items-center justify-between mb-3">
+      <h2 id="sectionHeading" class="text-base sm:text-lg font-extrabold text-white">Контентууд</h2>
+      <span id="itemCountLabel" class="text-xs text-zinc-400"></span>
+    </div>
+    <div id="mediaGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5"></div>
+  </section>
+
+  <!-- ADMIN PANEL -->
+  <section id="adminSection" class="hidden space-y-6 bg-surface border border-border rounded-2xl p-4 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+      <div>
+        <h2 class="text-lg sm:text-xl font-black text-gold">АДМИН УДИРДЛАГА</h2>
+        <p class="text-xs text-zinc-400">1, 3, 6, 12 сарын төлбөр, автомат танилт, багц оруулалт &amp; том дэлгэцийн зураг</p>
+      </div>
+      <button type="button" onclick="setTab('home')" class="px-3 py-1.5 rounded-xl bg-surface2 hover:bg-zinc-700 text-xs font-bold text-zinc-200 border border-border cursor-pointer">
+        Нүүр рүү буцах
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-surface2/70 border border-border rounded-2xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-extrabold text-sm text-white">1. Кино нэмэх &amp; Автомат танилт</h3>
+          <button type="button" onclick="autoDetectTitleAndPoster()" class="px-3 py-1 rounded-lg bg-gold/20 hover:bg-gold/30 text-gold text-xs font-bold border border-gold/40 cursor-pointer">
+            ⚡ Нэр &amp; Зураг таних
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Видео / YouTube холбоос</label>
+          <input id="vidUrl" type="url" oninput="handleMediaInputAutoFill()" placeholder="https://youtube.com/... эсвэл .mp4 / .m3u8" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold">
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Киноны нэр (автоматаар танина эсвэл бичнэ)</label>
+          <input id="vidTitle" type="text" oninput="handleMediaInputAutoFill()" placeholder="Кино эсвэл ангийн нэр" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Төрөл</label>
+            <select id="vidType" onchange="handleMediaInputAutoFill()" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold">
+              <option value="short">Богино драма</option>
+              <option value="movie">Бүтэн кино</option>
+              <option value="series">Цуврал</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Чанар / Анги</label>
+            <input id="vidMeta" type="text" placeholder="1080p • 1-р анги" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Кино зураг (Poster URL)</label>
+          <input id="vidPoster" type="url" placeholder="Автоматаар танигдана эсвэл зураг URL" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold">
+        </div>
+
+        <div class="flex items-center gap-2">
+          <input id="vidVipOnly" type="checkbox" checked class="w-4 h-4 accent-amber-400">
+          <label for="vidVipOnly" class="text-xs text-zinc-300">Сарын эрхтэй хэрэглэгчид үзэх</label>
+        </div>
+
+        <button type="button" onclick="addSingleMovie()" class="w-full py-2.5 rounded-xl bg-gold hover:bg-gold2 text-black font-extrabold text-sm cursor-pointer">
+          + Кино хадгалах
+        </button>
+
+        <div class="pt-2 border-t border-border space-y-2">
+          <div class="text-xs font-bold text-zinc-300">1 товчоор олон кино оруулах (1$ баазад багтах компакт формат):</div>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" onclick="bulkImportMovies(10)" class="py-2 rounded-xl bg-bg hover:bg-zinc-800 text-xs font-extrabold text-gold border border-border cursor-pointer">+10 кино</button>
+            <button type="button" onclick="bulkImportMovies(20)" class="py-2 rounded-xl bg-bg hover:bg-zinc-800 text-xs font-extrabold text-gold border border-border cursor-pointer">+20 кино</button>
+            <button type="button" onclick="bulkImportMovies(30)" class="py-2 rounded-xl bg-bg hover:bg-zinc-800 text-xs font-extrabold text-gold border border-border cursor-pointer">+30 кино</button>
+            <button type="button" onclick="bulkImportMovies(50)" class="py-2 rounded-xl bg-bg hover:bg-zinc-800 text-xs font-extrabold text-gold border border-border cursor-pointer">+50 кино</button>
+          </div>
+          <div id="storageQuotaInfo" class="text-[11px] text-zinc-400"></div>
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        <div class="bg-surface2/70 border border-border rounded-2xl p-4 space-y-3.5">
+          <h3 class="font-extrabold text-sm text-white">2. Төлбөр &amp; Эрх олгох (1, 3, 6, 12 сар — гар аргаар)</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Хэрэглэгчийн Имэйл</label>
+              <input id="payUserEmail" type="email" list="registeredEmailsList" placeholder="user@example.com" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold">
+              <datalist id="registeredEmailsList"></datalist>
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Хугацаа (сар)</label>
+              <select id="payMonths" onchange="syncManualAmountSuggestion()" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold">
+                <option value="1">1 сар (30 хоног)</option>
+                <option value="3">3 сар (90 хоног)</option>
+                <option value="6">6 сар (180 хоног)</option>
+                <option value="12">12 сар (365 хоног)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Төлбөр (гар аргаар бичнэ)</label>
+              <input id="payManualAmount" type="text" placeholder="жнь: $1 эсвэл 3500₮" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold">
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Эхлэх огноо</label>
+              <input id="payStartDate" type="date" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Тэмдэглэл / Гүйлгээний мэдээлэл</label>
+            <input id="payNote" type="text" placeholder="Гараар бичсэн төлбөрийн тэмдэглэл" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold">
+          </div>
+
+          <button type="button" onclick="recordManualPayment()" class="w-full py-2.5 rounded-xl bg-gold hover:bg-gold2 text-black font-extrabold text-sm cursor-pointer">
+            Төлбөр бүртгэж эрх сунгах
+          </button>
+
+          <div id="paymentsLog" class="space-y-2 max-h-44 overflow-y-auto pt-1"></div>
+        </div>
+
+        <div class="bg-surface2/70 border border-border rounded-2xl p-4 space-y-4">
+          <div class="space-y-2.5">
+            <h3 class="font-extrabold text-sm text-white">3. Арын том дэлгэц дээр кино зураг оруулах</h3>
+            <input id="heroCustomImgInput" type="url" placeholder="Том дэлгэцийн зургийн холбоос (https://...)" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold">
+            <div class="flex gap-2">
+              <button type="button" onclick="saveHeroImage()" class="px-4 py-2 rounded-xl bg-gold hover:bg-gold2 text-black text-xs font-extrabold cursor-pointer">
+                Зураг тавих
+              </button>
+              <button type="button" onclick="resetHeroImage()" class="px-3 py-2 rounded-xl bg-bg hover:bg-zinc-800 text-zinc-300 text-xs font-bold border border-border cursor-pointer">
+                Анхны зураг
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-border space-y-2.5">
+            <h3 class="font-extrabold text-sm text-white">4. Өөрийн Админ нэр &amp; Нууц үг солих</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="newAdminUser" type="text" placeholder="Шинэ админ нэр" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold">
+              <input id="newAdminPass" type="text" placeholder="Шинэ админ нууц үг" class="w-full bg-bg border border-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold">
+            </div>
+            <button type="button" onclick="saveAdminCredentials()" class="px-4 py-2 rounded-xl bg-surface hover:bg-zinc-800 text-gold text-xs font-extrabold border border-gold/40 cursor-pointer">
+              Админ нэр/нууц үг хадгалах
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="space-y-2">
+        <h3 class="font-extrabold text-sm text-white">Бүртгэлтэй имэйл хэрэглэгчид</h3>
+        <div id="adminUsersList" class="divide-y divide-border bg-surface2/50 border border-border rounded-2xl overflow-hidden max-h-60 overflow-y-auto"></div>
+      </div>
+      <div class="space-y-2">
+        <h3 class="font-extrabold text-sm text-white">Бүртгэлтэй кинонууд</h3>
+        <div id="adminMoviesList" class="divide-y divide-border bg-surface2/50 border border-border rounded-2xl overflow-hidden max-h-60 overflow-y-auto"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#12121a]/95 backdrop-blur border-t border-border">
+  <div class="grid grid-cols-4 h-14 text-[11px] font-bold">
+    <button type="button" data-mob="home" onclick="setTab('home')" class="mob-btn flex flex-col items-center justify-center gap-0.5 text-gold cursor-pointer">
+      <span>⌂</span>
+      <span>Нүүр</span>
+    </button>
+    <button type="button" data-mob="movies" onclick="filterMovies('movie')" class="mob-btn flex flex-col items-center justify-center gap-0.5 text-zinc-400 cursor-pointer">
+      <span>🎬</span>
+      <span>Кино</span>
+    </button>
+    <button type="button" data-mob="code" onclick="openCodeModal()" class="mob-btn flex flex-col items-center justify-center gap-0.5 text-zinc-400 cursor-pointer">
+      <span>🔑</span>
+      <span>Код</span>
+    </button>
+    <button type="button" id="mobAuthBtn" onclick="handleMobAuthClick()" class="mob-btn flex flex-col items-center justify-center gap-0.5 text-zinc-400 cursor-pointer">
+      <span>⚙</span>
+      <span id="mobAuthLabel">Админ</span>
+    </button>
+  </div>
+</nav>
+
+<div id="authModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="backdropClose(event, 'authModal')">
+  <div class="w-full max-w-md bg-surface border border-border rounded-2xl p-5 space-y-4 shadow-2xl" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 id="authModalTitle" class="text-lg font-black text-white">Нэвтрэх / Бүртгүүлэх</h3>
+        <p class="text-xs text-zinc-400">Имэйлээр бүртгэл үүсгэх эсвэл Админаар нэвтрэх</p>
+      </div>
+      <button type="button" onclick="closeModal('authModal')" class="w-8 h-8 rounded-lg bg-surface2 hover:bg-zinc-700 text-zinc-300 font-bold cursor-pointer">✕</button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2 bg-bg p-1 rounded-xl border border-border text-xs font-bold">
+      <button type="button" id="modeLoginTab" onclick="switchAuthMode('login')" class="py-2 rounded-lg bg-gold text-black cursor-pointer">Нэвтрэх</button>
+      <button type="button" id="modeRegisterTab" onclick="switchAuthMode('register')" class="py-2 rounded-lg text-zinc-300 cursor-pointer">Имэйлээр бүртгүүлэх</button>
+    </div>
+
+    <form id="authForm" onsubmit="submitAuth(event)" class="space-y-3.5">
+      <div>
+        <label for="authIdentifier" class="block text-xs font-semibold text-zinc-300 mb-1">Имэйл эсвэл Админ нэр</label>
+        <input id="authIdentifier" type="text" required autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="name@example.com эсвэл Админ нэр" class="w-full bg-bg border border-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold">
+      </div>
+      <div>
+        <label for="authPassword" class="block text-xs font-semibold text-zinc-300 mb-1">Нууц үг</label>
+        <input id="authPassword" type="password" required autocomplete="current-password" placeholder="Нууц үгээ оруулна уу" class="w-full bg-bg border border-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-gold">
+      </div>
+      <div id="authError" class="hidden text-xs font-semibold text-red-400 bg-red-950/50 border border-red-800/60 rounded-xl px-3 py-2"></div>
+      <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-gold hover:bg-gold2 text-black font-extrabold text-sm shadow cursor-pointer">
+        Үргэлжлүүлэх
+      </button>
+    </form>
+  </div>
+</div>
+
+<div id="codeModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="backdropClose(event, 'codeModal')">
+  <div class="w-full max-w-md bg-surface border border-border rounded-2xl p-5 space-y-4 shadow-2xl" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-lg font-black text-white">Сарын эрх шалгах / Код</h3>
+        <p class="text-xs text-zinc-400">1, 3, 6, 12 сарын эрх админаар бүртгэгдсэн имэйлд идэвхжинэ</p>
+      </div>
+      <button type="button" onclick="closeModal('codeModal')" class="w-8 h-8 rounded-lg bg-surface2 hover:bg-zinc-700 text-zinc-300 font-bold cursor-pointer">✕</button>
+    </div>
+
+    <div id="userSubStatusBox" class="bg-bg border border-border rounded-xl p-3.5 text-xs space-y-1 text-zinc-300"></div>
+
+    <button type="button" onclick="closeModal('codeModal'); openAuthModal('register');" class="w-full py-2.5 rounded-xl bg-gold hover:bg-gold2 text-black font-extrabold text-sm cursor-pointer">
+      Имэйлээр бүртгүүлэх / Нэвтрэх
+    </button>
+  </div>
+</div>
+
+<div id="installModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="backdropClose(event, 'installModal')">
+  <div class="w-full max-w-md bg-surface border border-border rounded-2xl p-5 space-y-3.5 shadow-2xl" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between">
+      <h3 class="text-base font-black text-white">Home Screen / App суулгах</h3>
+      <button type="button" onclick="closeModal('installModal')" class="w-8 h-8 rounded-lg bg-surface2 hover:bg-zinc-700 text-zinc-300 font-bold cursor-pointer">✕</button>
+    </div>
+    <div id="installActionArea" class="hidden">
+      <button type="button" id="nativeInstallBtn" onclick="installDeferredPrompt()" class="w-full py-2.5 rounded-xl bg-gold hover:bg-gold2 text-black font-extrabold text-sm cursor-pointer">
+        ⚡ Шууд суулгах (Install)
+      </button>
+    </div>
+    <div class="text-xs text-zinc-300 space-y-2 leading-relaxed">
+      <p><strong class="text-gold">iPhone (Safari):</strong> Доод талын <strong>Share</strong> товч → <strong>Add to Home Screen</strong> → <strong>Add</strong>.</p>
+      <p><strong class="text-gold">Android (Chrome):</strong> Баруун дээд <strong>⋮</strong> цэс → <strong>Add to Home screen</strong> / <strong>Install app</strong>.</p>
+      <p><strong class="text-gold">PC (Chrome / Edge):</strong> Хаягийн мөрийн баруун талд <strong>Install</strong> дүрс эсвэл <strong>⋮ → Cast, save, and share → Install page as app</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<div id="playerModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6" onclick="backdropClose(event, 'playerModal')">
+  <div class="w-full max-w-4xl bg-surface border border-border rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-border bg-surface2">
+      <div class="min-w-0 pr-2">
+        <h3 id="playerTitle" class="text-sm sm:text-base font-extrabold text-white truncate">Тоглуулагч</h3>
+        <p id="playerMeta" class="text-[11px] text-zinc-400 truncate"></p>
+      </div>
+      <button type="button" onclick="closePlayer()" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-zinc-700 text-xs font-bold text-white border border-border shrink-0 cursor-pointer">
+        Хаах ✕
+      </button>
+    </div>
+    <div id="playerContainer" class="aspect-video bg-black relative">
+      <iframe id="ytPlayer" class="hidden w-full h-full" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <video id="videoPlayer" controls playsinline preload="metadata" class="w-full h-full"></video>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-4 z-[60] max-w-xs bg-surface2 text-white border border-gold/60 rounded-xl px-4 py-2.5 text-xs font-bold shadow-xl"></div>
+
+<script>
+const DEFAULT_ADMIN_USER = 'Chuluut77';
+const DEFAULT_ADMIN_PASS = 'Megan0918$';
+const DEFAULT_HERO_IMG = 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1400&q=80';
+
+const POSTER_BY_TYPE = {
+  movie: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=700&q=75',
+  series: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=700&q=75',
+  short: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=700&q=75'
+};
+
+const KEYS = {
+  authCreds: 'tgk_admin_v2',
+  session: 'tgk_sess_v2',
+  users: 'tgk_users_v2',
+  movies: 'tgk_movies_v2',
+  payments: 'tgk_pays_v2',
+  heroImg: 'tgk_hero_v2'
+};
+
+let authMode = 'login';
+let hlsPlayer = null;
+let deferredPrompt = null;
+
+let app = {
+  tab: 'home',
+  category: 'all',
+  adminCreds: { u: DEFAULT_ADMIN_USER, p: DEFAULT_ADMIN_PASS },
+  session: null,
+  users: {},
+  movies: [],
+  payments: [],
+  heroImg: DEFAULT_HERO_IMG
+};
+
+function setupPwaManifestAndWorker() {
+  try {
+    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0b0b0f"/><polygon points="200,156 368,256 200,356" fill="#f5b700"/></svg>`;
+    const iconDataUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(iconSvg)));
+    const manifest = {
+      name: 'TG КИНО СУВАГ',
+      short_name: 'TG КИНО',
+      start_url: './',
+      scope: './',
+      display: 'standalone',
+      background_color: '#0b0b0f',
+      theme_color: '#0b0b0f',
+      icons: [
+        { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+        { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    const manifestUrl = URL.createObjectURL(manifestBlob);
+    let link = document.querySelector('link[rel="manifest"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'manifest';
+      document.head.appendChild(link);
+    }
+    link.href = manifestUrl;
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      const swCode = `
+        self.addEventListener('install', (e) => { self.skipWaiting(); });
+        self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+        self.addEventListener('fetch', (e) => {
+          if (e.request.method !== 'GET') return;
+          e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+  } catch (_) {}
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const area = document.getElementById('installActionArea');
+  if (area) area.classList.remove('hidden');
+});
+
+function triggerInstallOrGuide() {
+  if (deferredPrompt) {
+    installDeferredPrompt();
+    return;
+  }
+  const area = document.getElementById('installActionArea');
+  if (area) area.classList.add('hidden');
+  document.getElementById('installModal').classList.remove('hidden');
+}
+
+function installDeferredPrompt() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.finally(() => {
+    deferredPrompt = null;
+    closeModal('installModal');
+  });
+}
+
+function loadJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
+function saveJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (_) {}
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function formatYmd(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function addMonthsIso(startStr, months) {
+  const mCount = Math.max(1, Number(months) || 1);
+  const base = startStr ? new Date(startStr + 'T23:59:59') : new Date();
+  const safe = Number.isNaN(base.getTime()) ? new Date() : base;
+  const end = new Date(safe.getTime());
+  end.setMonth(end.getMonth() + mCount);
+  return end.toISOString();
+}
+
+function autoCancelExpiredUsers() {
+  let changed = false;
+  const now = Date.now();
+  Object.keys(app.users).forEach((key) => {
+    const u = app.users[key];
+    if (u && u.expiresAt) {
+      const expTime = new Date(u.expiresAt).getTime();
+      if (!Number.isNaN(expTime) && expTime <= now) {
+        u.expiresAt = null;
+        u.months = 0;
+        changed = true;
+      }
+    }
+  });
+  if (changed) saveJson(KEYS.users, app.users);
+
+  if (app.session && app.session.role === 'user') {
+    const u = app.users[(app.session.email || '').toLowerCase()];
+    const activeExp = u && u.expiresAt && new Date(u.expiresAt).getTime() > now ? u.expiresAt : null;
+    if (app.session.expiresAt !== activeExp) {
+      app.session.expiresAt = activeExp;
+      saveJson(KEYS.session, app.session);
+    }
+  }
+}
+
+function isAdminLoggedIn() {
+  return !!(app.session && app.session.role === 'admin');
+}
+
+function hasActiveSubscription() {
+  if (!app.session) return false;
+  if (app.session.role === 'admin') return true;
+  autoCancelExpiredUsers();
+  if (!app.session.expiresAt) return false;
+  return new Date(app.session.expiresAt).getTime() > Date.now();
+}
+
+function extractYouTubeId(url) {
+  if (!url) return '';
+  const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : '';
+}
+
+function buildAutoTitle(url, type) {
+  const ytId = extractYouTubeId(url);
+  if (ytId) return `YouTube Видео (${ytId})`;
+  try {
+    const part = decodeURIComponent((url || '').split('?')[0].split('/').pop() || '');
+    const clean = part.replace(/\.(mp4|m3u8|webm|mkv)$/i, '').replace(/[_-]+/g, ' ').trim();
+    if (clean) return clean;
+  } catch (_) {}
+  const n = app.movies.length + 1;
+  if (type === 'movie') return `Кино #${n}`;
+  if (type === 'series') return `Цуврал #${n}`;
+  return `Богино драма #${n}`;
+}
+
+function buildAutoPoster(url, type) {
+  const ytId = extractYouTubeId(url);
+  if (ytId) return `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+  return POSTER_BY_TYPE[type] || POSTER_BY_TYPE.short;
+}
+
+function bindYouTubeAutoFill() {
+  handleMediaInputAutoFill();
+}
+
+function handleMediaInputAutoFill() {
+  const urlEl = document.getElementById('vidUrl');
+  const titleEl = document.getElementById('vidTitle');
+  const typeEl = document.getElementById('vidType');
+  const posterEl = document.getElementById('vidPoster');
+  const metaEl = document.getElementById('vidMeta');
+
+  const url = (urlEl?.value || '').trim();
+  const type = typeEl?.value || 'short';
+
+  if (titleEl && !titleEl.value.trim() && url) {
+    titleEl.value = buildAutoTitle(url, type);
+  }
+  if (posterEl && !posterEl.value.trim()) {
+    posterEl.value = buildAutoPoster(url, type);
+  }
+  if (metaEl && !metaEl.value.trim()) {
+    metaEl.value = type === 'movie' ? '1080p • Бүтэн' : type === 'series' ? '1080p • Анги' : '1080p • Драма';
+  }
+}
+
+function autoDetectTitleAndPoster() {
+  const urlEl = document.getElementById('vidUrl');
+  const titleEl = document.getElementById('vidTitle');
+  const typeEl = document.getElementById('vidType');
+  const posterEl = document.getElementById('vidPoster');
+
+  const url = (urlEl?.value || '').trim();
+  const type = typeEl?.value || 'short';
+
+  if (titleEl) titleEl.value = buildAutoTitle(url, type);
+  if (posterEl) posterEl.value = buildAutoPoster(url, type);
+  toast('Киноны нэр болон зургийг автоматаар танилаа.');
+}
+
+function addSingleMovie() {
+  if (!isAdminLoggedIn()) return openAuthModal('login');
+  const url = (document.getElementById('vidUrl')?.value || '').trim();
+  const type = document.getElementById('vidType')?.value || 'short';
+  const title = (document.getElementById('vidTitle')?.value || '').trim() || buildAutoTitle(url, type);
+  const meta = (document.getElementById('vidMeta')?.value || '').trim() || '1080p';
+  const poster = (document.getElementById('vidPoster')?.value || '').trim() || buildAutoPoster(url, type);
+  const vip = document.getElementById('vidVipOnly')?.checked ? 1 : 0;
+
+  if (!url) return toast('Видео эсвэл YouTube холбоос оруулна уу.');
+
+  app.movies.unshift({
+    i: 'm' + Date.now().toString(36),
+    t: title,
+    c: type,
+    m: meta,
+    u: url,
+    p: poster,
+    v: vip
+  });
+
+  saveJson(KEYS.movies, app.movies);
+  document.getElementById('vidUrl').value = '';
+  document.getElementById('vidTitle').value = '';
+  document.getElementById('vidPoster').value = '';
+  renderMovies();
+  renderAdminAll();
+  toast('Кино нэмэгдлээ.');
+}
+
+function bulkImportMovies(count) {
+  if (!isAdminLoggedIn()) return openAuthModal('login');
+  const n = Number(count) || 10;
+  const types = ['short', 'movie', 'series'];
+  const sampleStreams = [
+    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4'
+  ];
+
+  const startIndex = app.movies.length + 1;
+  const batch = [];
+  for (let k = 0; k < n; k++) {
+    const idx = startIndex + k;
+    const cat = types[k % types.length];
+    const label = cat === 'movie' ? `Бүтэн кино #${idx}` : cat === 'series' ? `Цуврал #${idx}` : `Богино драма #${idx}`;
+    batch.push({
+      i: 'm' + (Date.now() + k).toString(36),
+      t: label,
+      c: cat,
+      m: '1080p',
+      u: sampleStreams[k % sampleStreams.length],
+      p: POSTER_BY_TYPE[cat],
+      v: 1
+    });
+  }
+
+  app.movies = batch.concat(app.movies);
+  saveJson(KEYS.movies, app.movies);
+  renderMovies();
+  renderAdminAll();
+  toast(`${n} кино 1 товчоор нэмэгдлээ.`);
+}
+
+function deleteMovie(id) {
+  if (!isAdminLoggedIn()) return;
+  app.movies = app.movies.filter((x) => x.i !== id);
+  saveJson(KEYS.movies, app.movies);
+  renderMovies();
+  renderAdminAll();
+  toast('Устгагдлаа.');
+}
+
+function syncManualAmountSuggestion() {
+  const mo = Number(document.getElementById('payMonths')?.value || 1);
+  const amtEl = document.getElementById('payManualAmount');
+  if (amtEl && !amtEl.value.trim()) {
+    amtEl.value = `$${mo}`;
+  }
+}
+
+function recordManualPayment() {
+  if (!isAdminLoggedIn()) return openAuthModal('login');
+  const emailRaw = (document.getElementById('payUserEmail')?.value || '').trim();
+  const months = Number(document.getElementById('payMonths')?.value || 1);
+  const amountText = (document.getElementById('payManualAmount')?.value || '').trim() || `$${months}`;
+  const startDate = document.getElementById('payStartDate')?.value || todayStr();
+  const note = (document.getElementById('payNote')?.value || '').trim();
+
+  if (!emailRaw || !emailRaw.includes('@')) {
+    return toast('Зөв имэйл хаяг бичнэ үү.');
+  }
+
+  const key = emailRaw.toLowerCase();
+  const expiresAt = addMonthsIso(startDate, months);
+
+  if (!app.users[key]) {
+    app.users[key] = {
+      email: emailRaw,
+      password: 'User123!',
+      months,
+      expiresAt,
+      createdAt: todayStr()
+    };
+  } else {
+    app.users[key].months = months;
+    app.users[key].expiresAt = expiresAt;
+  }
+
+  app.payments.unshift({
+    id: 'p' + Date.now().toString(36),
+    e: emailRaw,
+    mo: months,
+    amt: amountText,
+    s: startDate,
+    exp: expiresAt,
+    n: note
+  });
+
+  saveJson(KEYS.users, app.users);
+  saveJson(KEYS.payments, app.payments);
+
+  if (app.session && (app.session.email || '').toLowerCase() === key) {
+    app.session.expiresAt = expiresAt;
+    saveJson(KEYS.session, app.session);
+  }
+
+  document.getElementById('payNote').value = '';
+  refreshUserUI();
+  renderMovies();
+  renderAdminAll();
+  toast(`${emailRaw} • ${months} сар (${amountText}) эрх олгогдлоо.`);
+}
+
+function saveHeroImage() {
+  if (!isAdminLoggedIn()) return openAuthModal('login');
+  const url = (document.getElementById('heroCustomImgInput')?.value || '').trim();
+  if (!url) return toast('Зургийн холбоос оруулна уу.');
+  app.heroImg = url;
+  saveJson(KEYS.heroImg, url);
+  applyHeroImage();
+  toast('Арын том дэлгэцийн зураг шинэчлэгдлээ.');
+}
+
+function resetHeroImage() {
+  if (!isAdminLoggedIn()) return;
+  app.heroImg = DEFAULT_HERO_IMG;
+  saveJson(KEYS.heroImg, app.heroImg);
+  const inp = document.getElementById('heroCustomImgInput');
+  if (inp) inp.value = '';
+  applyHeroImage();
+  toast('Анхны зураг сэргээгдлээ.');
+}
+
+function applyHeroImage() {
+  const img = document.getElementById('heroPosterImg');
+  if (img) img.src = app.heroImg || DEFAULT_HERO_IMG;
+}
+
+function saveAdminCredentials() {
+  if (!isAdminLoggedIn()) return;
+  const u = (document.getElementById('newAdminUser')?.value || '').trim();
+  const p = (document.getElementById('newAdminPass')?.value || '').trim();
+  if (!u || !p) return toast('Шинэ админ нэр болон нууц үг бичнэ үү.');
+  app.adminCreds = { u, p };
+  saveJson(KEYS.authCreds, app.adminCreds);
+  if (app.session && app.session.role === 'admin') {
+    app.session.name = u;
+    saveJson(KEYS.session, app.session);
+  }
+  document.getElementById('newAdminUser').value = '';
+  document.getElementById('newAdminPass').value = '';
+  refreshUserUI();
+  toast('Админ нэр, нууц үг хадгалагдлаа.');
+}
+
+function switchAuthMode(mode) {
+  authMode = mode;
+  const logBtn = document.getElementById('modeLoginTab');
+  const regBtn = document.getElementById('modeRegisterTab');
+  const submitBtn = document.getElementById('authSubmitBtn');
+  if (mode === 'register') {
+    regBtn.className = 'py-2 rounded-lg bg-gold text-black cursor-pointer';
+    logBtn.className = 'py-2 rounded-lg text-zinc-300 cursor-pointer';
+    submitBtn.textContent = 'Имэйлээр бүртгүүлэх';
+  } else {
+    logBtn.className = 'py-2 rounded-lg bg-gold text-black cursor-pointer';
+    regBtn.className = 'py-2 rounded-lg text-zinc-300 cursor-pointer';
+    submitBtn.textContent = 'Нэвтрэх';
+  }
+}
+
+function openAuthModal(mode) {
+  if (mode) switchAuthMode(mode);
+  const err = document.getElementById('authError');
+  if (err) {
+    err.textContent = '';
+    err.classList.add('hidden');
+  }
+  document.getElementById('authModal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('authIdentifier')?.focus(), 50);
+}
+
+function closeModal(id) {
+  document.getElementById(id)?.classList.add('hidden');
+}
+
+function backdropClose(e, id) {
+  if (e.target && e.target.id === id) closeModal(id);
+}
+
+function submitAuth(e) {
+  e.preventDefault();
+  autoCancelExpiredUsers();
+
+  const idVal = (document.getElementById('authIdentifier')?.value || '').trim();
+  const pwVal = document.getElementById('authPassword')?.value || '';
+  const errEl = document.getElementById('authError');
+
+  const showErr = (m) => {
+    errEl.textContent = m;
+    errEl.classList.remove('hidden');
+  };
+
+  if (!idVal || !pwVal) return showErr('Нэр/имэйл болон нууц үгээ бүрэн оруулна уу.');
+
+  if (idVal.toLowerCase() === app.adminCreds.u.toLowerCase()) {
+    if (pwVal !== app.adminCreds.p) return showErr('Админ нууц үг буруу байна.');
+    app.session = { role: 'admin', name: app.adminCreds.u, email: 'admin@tgkino.local', expiresAt: null };
+    saveJson(KEYS.session, app.session);
+    closeModal('authModal');
+    document.getElementById('authPassword').value = '';
+    refreshUserUI();
+    setTab('admin');
+    return toast('Админаар нэвтэрлээ.');
+  }
+
+  const key = idVal.toLowerCase();
+  const existing = app.users[key];
+
+  if (authMode === 'register') {
+    if (existing) return showErr('Энэ имэйл бүртгэлтэй байна. "Нэвтрэх" горимоор орно уу.');
+    if (!idVal.includes('@')) return showErr('Бүртгүүлэхдээ зөв имэйл хаяг бичнэ үү.');
+    app.users[key] = {
+      email: idVal,
+      password: pwVal,
+      months: 0,
+      expiresAt: null,
+      createdAt: todayStr()
+    };
+    saveJson(KEYS.users, app.users);
+    app.session = { role: 'user', name: idVal, email: idVal, expiresAt: null };
+    saveJson(KEYS.session, app.session);
+    closeModal('authModal');
+    document.getElementById('authPassword').value = '';
+    refreshUserUI();
+    renderMovies();
+    return toast('Имэйл бүртгэл үүслээ.');
+  }
+
+  if (!existing) {
+    return showErr('Бүртгэл олдсонгүй. "Имэйлээр бүртгүүлэх" дарж бүртгүүлнэ үү.');
+  }
+  if (existing.password !== pwVal) {
+    return showErr('Нууц үг буруу байна.');
+  }
+
+  app.session = {
+    role: 'user',
+    name: existing.email,
+    email: existing.email,
+    expiresAt: existing.expiresAt || null
+  };
+  saveJson(KEYS.session, app.session);
+  closeModal('authModal');
+  document.getElementById('authPassword').value = '';
+  refreshUserUI();
+  renderMovies();
+  toast('Амжилттай нэвтэрлээ.');
+}
+
+function logoutUser() {
+  app.session = null;
+  saveJson(KEYS.session, null);
+  if (app.tab === 'admin') app.tab = 'home';
+  refreshUserUI();
+  setTab('home');
+  toast('Гарлаа.');
+}
+
+function handleMobAuthClick() {
+  if (isAdminLoggedIn()) setTab('admin');
+  else openAuthModal('login');
+}
+
+function openAdminTab() {
+  if (!isAdminLoggedIn()) return openAuthModal('login');
+  setTab('admin');
+}
+
+function openCodeModal() {
+  autoCancelExpiredUsers();
+  const box = document.getElementById('userSubStatusBox');
+  if (box) {
+    if (!app.session) {
+      box.innerHTML = `<div class="text-zinc-300">Та нэвтрээгүй байна. Имэйлээр бүртгүүлж эсвэл нэвтэрч сарын эрхээ шалгана уу.</div>`;
+    } else if (isAdminLoggedIn()) {
+      box.innerHTML = `<div class="text-gold font-bold">Админ эрх идэвхтэй (${escapeHtml(app.session.name)})</div>`;
+    } else if (hasActiveSubscription()) {
+      box.innerHTML = `<div class="text-emerald-400 font-bold">Идэвхтэй эрхтэй: ${escapeHtml(app.session.email)}</div><div>Дуусах огноо: <strong class="text-white">${formatYmd(app.session.expiresAt)}</strong></div>`;
+    } else {
+      box.innerHTML = `<div class="text-amber-300 font-bold">Бүртгэлтэй: ${escapeHtml(app.session.email)}</div><div>Сарын эрх идэвхжээгүй эсвэл хугацаа дууссан байна.</div>`;
+    }
+  }
+  document.getElementById('codeModal').classList.remove('hidden');
+}
+
+function refreshUserUI() {
+  autoCancelExpiredUsers();
+  const authBtn = document.getElementById('authBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const userChip = document.getElementById('userChip');
+  const userChipText = document.getElementById('userChipText');
+  const vipBadge = document.getElementById('vipBadge');
+  const topAdminBtn = document.getElementById('topAdminBtn');
+  const mobLabel = document.getElementById('mobAuthLabel');
+
+  if (app.session) {
+    authBtn.classList.add('hidden');
+    logoutBtn.classList.remove('hidden');
+    userChip.classList.remove('hidden');
+    userChipText.textContent = app.session.name || app.session.email;
+    vipBadge.classList.toggle('hidden', !hasActiveSubscription());
+    topAdminBtn.classList.toggle('hidden', !isAdminLoggedIn());
+    mobLabel.textContent = isAdminLoggedIn() ? 'Админ' : 'Профайл';
+  } else {
+    authBtn.classList.remove('hidden');
+    logoutBtn.classList.add('hidden');
+    userChip.classList.add('hidden');
+    vipBadge.classList.add('hidden');
+    topAdminBtn.classList.add('hidden');
+    mobLabel.textContent = 'Админ';
+  }
+}
+
+function setTab(tab) {
+  if (tab === 'admin' && !isAdminLoggedIn()) return openAuthModal('login');
+  app.tab = tab;
+
+  const catalogSec = document.getElementById('catalogSection');
+  const adminSec = document.getElementById('adminSection');
+  const heroSec = document.getElementById('heroSection');
+  const filterBar = document.getElementById('filterBar');
+
+  if (tab === 'admin') {
+    catalogSec.classList.add('hidden');
+    heroSec.classList.add('hidden');
+    filterBar.classList.add('hidden');
+    adminSec.classList.remove('hidden');
+    renderAdminAll();
+  } else {
+    adminSec.classList.add('hidden');
+    heroSec.classList.remove('hidden');
+    filterBar.classList.remove('hidden');
+    catalogSec.classList.remove('hidden');
+    renderMovies();
+  }
+
+  document.querySelectorAll('.mob-btn').forEach((b) => {
+    const active = b.dataset.mob === tab;
+    b.classList.toggle('text-gold', active);
+    b.classList.toggle('text-zinc-400', !active);
+  });
+}
+
+function filterMovies(cat) {
+  app.category = cat || 'all';
+  if (app.tab === 'admin') setTab('home');
+  document.querySelectorAll('.cat-btn').forEach((b) => {
+    const sel = b.dataset.cat === app.category;
+    b.className = sel
+      ? 'cat-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-gold text-black shrink-0 cursor-pointer'
+      : 'cat-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-surface2 text-zinc-200 hover:bg-zinc-700 shrink-0 cursor-pointer';
+  });
+  renderMovies();
+}
+
+function catName(c) {
+  return c === 'movie' ? 'Бүтэн кино' : c === 'series' ? 'Цуврал' : 'Богино драма';
+}
+
+function renderMovies() {
+  const grid = document.getElementById('mediaGrid');
+  const countEl = document.getElementById('itemCountLabel');
+  const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+  const list = app.movies.filter((m) => {
+    const okCat = app.category === 'all' || m.c === app.category;
+    const okQ = !q || (m.t || '').toLowerCase().includes(q) || (m.m || '').toLowerCase().includes(q);
+    return okCat && okQ;
+  });
+
+  if (countEl) countEl.textContent = `${list.length} кино`;
+  if (!grid) return;
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-zinc-400 bg-surface border border-border rounded-2xl">Одоогоор кино нэмэгдээгүй байна. Админаар нэвтэрч шинэ кино нэмнэ үү.</div>`;
+    return;
+  }
+
+  const unlocked = hasActiveSubscription();
+  grid.innerHTML = list.map((m) => {
+    const locked = m.v && !unlocked;
+    return `
+      <article onclick="openMoviePlayer('${m.i}')" class="group bg-surface border border-border hover:border-gold/70 rounded-2xl overflow-hidden cursor-pointer transition flex flex-col">
+        <div class="aspect-[2/3] bg-zinc-950 relative overflow-hidden">
+          <img src="${escapeAttr(m.p || POSTER_BY_TYPE[m.c])}" alt="${escapeAttr(m.t)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300 ${locked ? 'opacity-65' : ''}">
+          <div class="absolute top-2 left-2 flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded bg-black/75 text-[10px] font-bold text-zinc-200">${catName(m.c)}</span>
+            ${m.v ? `<span class="px-2 py-0.5 rounded ${locked ? 'bg-red-600/90 text-white' : 'bg-gold text-black'} text-[10px] font-extrabold">${locked ? '🔒 VIP' : 'VIP'}</span>` : ''}
+          </div>
+          <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition bg-black/35">
+            <div class="w-11 h-11 rounded-full bg-gold text-black font-black flex items-center justify-center shadow-lg">▶</div>
+          </div>
+        </div>
+        <div class="p-3 flex-1 flex flex-col justify-between gap-1">
+          <h3 class="text-xs sm:text-sm font-bold text-white line-clamp-2 leading-snug">${escapeHtml(m.t)}</h3>
+          <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(m.m || '')}</p>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function openMoviePlayer(id) {
+  const m = app.movies.find((x) => x.i === id);
+  if (!m) return;
+  if (m.v && !hasActiveSubscription()) {
+    toast('Энэ киног үзэхийн тулд сарын эрхтэй имэйлээр нэвтэрнэ үү.');
+    return openCodeModal();
+  }
+
+  document.getElementById('playerTitle').textContent = m.t;
+  document.getElementById('playerMeta').textContent = `${catName(m.c)} • ${m.m || ''}`;
+  document.getElementById('playerModal').classList.remove('hidden');
+
+  const ytFrame = document.getElementById('ytPlayer');
+  const vidEl = document.getElementById('videoPlayer');
+  if (hlsPlayer) { hlsPlayer.destroy(); hlsPlayer = null; }
+
+  const ytId = extractYouTubeId(m.u);
+  if (ytId) {
+    vidEl.pause();
+    vidEl.classList.add('hidden');
+    ytFrame.classList.remove('hidden');
+    ytFrame.src = `https://www.youtube.com/embed/${ytId}?autoplay=1`;
+    return;
+  }
+
+  ytFrame.src = '';
+  ytFrame.classList.add('hidden');
+  vidEl.classList.remove('hidden');
+
+  if ((m.u || '').includes('.m3u8') && window.Hls && window.Hls.isSupported()) {
+    hlsPlayer = new window.Hls();
+    hlsPlayer.loadSource(m.u);
+    hlsPlayer.attachMedia(vidEl);
+    hlsPlayer.on(window.Hls.Events.MANIFEST_PARSED, () => vidEl.play().catch(() => {}));
+  } else {
+    vidEl.src = m.u;
+    vidEl.play().catch(() => {});
+  }
+}
+
+function closePlayer() {
+  const ytFrame = document.getElementById('ytPlayer');
+  const vidEl = document.getElementById('videoPlayer');
+  if (hlsPlayer) { hlsPlayer.destroy(); hlsPlayer = null; }
+  if (ytFrame) { ytFrame.src = ''; ytFrame.classList.add('hidden'); }
+  if (vidEl) { vidEl.pause(); vidEl.removeAttribute('src'); vidEl.load(); }
+  closeModal('playerModal');
+}
+
+function renderAdminAll() {
+  if (!isAdminLoggedIn()) return;
+  autoCancelExpiredUsers();
+
+  const quotaEl = document.getElementById('storageQuotaInfo');
+  if (quotaEl) {
+    const bytes = JSON.stringify({ m: app.movies, u: app.users, p: app.payments }).length;
+    quotaEl.textContent = `Одоогийн өгөгдлийн хэмжээ: ~${(bytes / 1024).toFixed(1)} KB (1$ баазад хангалттай багтана) • Нийт ${app.movies.length} кино`;
+  }
+
+  const dl = document.getElementById('registeredEmailsList');
+  if (dl) {
+    dl.innerHTML = Object.values(app.users).map((u) => `<option value="${escapeAttr(u.email)}"></option>`).join('');
+  }
+
+  const payEl = document.getElementById('paymentsLog');
+  if (payEl) {
+    payEl.innerHTML = app.payments.length
+      ? app.payments.slice(0, 12).map((p) => `
+          <div class="bg-bg border border-border rounded-xl px-3 py-2 text-xs flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-white truncate">${escapeHtml(p.e)} • <span class="text-gold">${escapeHtml(p.amt)}</span> (${p.mo} сар)</div>
+              <div class="text-[10px] text-zinc-400">${escapeHtml(p.s)} → ${formatYmd(p.exp)}${p.n ? ' • ' + escapeHtml(p.n) : ''}</div>
+            </div>
+          </div>
+        `).join('')
+      : `<div class="text-xs text-zinc-400">Төлбөрийн бичлэг байхгүй.</div>`;
+  }
+
+  const usersEl = document.getElementById('adminUsersList');
+  if (usersEl) {
+    const arr = Object.values(app.users);
+    const now = Date.now();
+    usersEl.innerHTML = arr.length
+      ? arr.map((u) => {
+          const active = u.expiresAt && new Date(u.expiresAt).getTime() > now;
+          return `
+            <div class="px-3.5 py-2.5 text-xs flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-white truncate">${escapeHtml(u.email)}</div>
+                <div class="text-[10px] ${active ? 'text-emerald-400' : 'text-zinc-500'}">${active ? `Идэвхтэй (${u.months || 1} сар • ${formatYmd(u.expiresAt)} хүртэл)` : 'Идэвхгүй / Хугацаа дууссан'}</div>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : `<div class="px-3.5 py-4 text-xs text-zinc-400">Бүртгэлтэй имэйл байхгүй.</div>`;
+  }
+
+  const movEl = document.getElementById('adminMoviesList');
+  if (movEl) {
+    movEl.innerHTML = app.movies.length
+      ? app.movies.map((m) => `
+          <div class="px-3.5 py-2.5 text-xs flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-white truncate">${escapeHtml(m.t)}</div>
+              <div class="text-[10px] text-zinc-400">${catName(m.c)} • ${escapeHtml(m.m || '')}</div>
+            </div>
+            <button type="button" onclick="deleteMovie('${m.i}')" class="px-2.5 py-1 rounded-lg bg-red-950/60 hover:bg-red-900 text-red-300 text-[11px] font-bold border border-red-800/60 shrink-0 cursor-pointer">Устгах</button>
+          </div>
+        `).join('')
+      : `<div class="px-3.5 py-4 text-xs text-zinc-400">Кино байхгүй.</div>`;
+  }
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function escapeAttr(s) {
+  return escapeHtml(s).replace(/'/g, '&#39;');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupPwaManifestAndWorker();
+  app.adminCreds = loadJson(KEYS.authCreds, { u: DEFAULT_ADMIN_USER, p: DEFAULT_ADMIN_PASS });
+  app.session = loadJson(KEYS.session, null);
+  app.users = loadJson(KEYS.users, {});
+  app.movies = loadJson(KEYS.movies, []);
+  app.payments = loadJson(KEYS.payments, []);
+  app.heroImg = loadJson(KEYS.heroImg, DEFAULT_HERO_IMG);
+
+  const startEl = document.getElementById('payStartDate');
+  if (startEl && !startEl.value) startEl.value = todayStr();
+
+  const heroInp = document.getElementById('heroCustomImgInput');
+  if (heroInp && app.heroImg !== DEFAULT_HERO_IMG) heroInp.value = app.heroImg;
+
+  autoCancelExpiredUsers();
+  applyHeroImage();
+  refreshUserUI();
+  bindYouTubeAutoFill();
+  filterMovies('all');
+});
+</script>
+</body>
+</html>
