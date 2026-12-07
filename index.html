@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="mn" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0b0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TG КИНО СУВАГ">
+<title>TG КИНО СУВАГ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        bg: '#0b0b0f',
+        surface: '#14141c',
+        surface2: '#1d1d29',
+        border: '#2b2b3d',
+        gold: '#f5b700',
+        gold2: '#ffd043'
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    background: #0b0b0f;
+    color: #f3f4f6;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+  }
+  body {
+    padding-bottom: 84px;
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+
+<header class="sticky top-0 z-30 bg-[#0b0b0f]/95 backdrop-blur border-b border-border">
+  <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <button type="button" id="logoHomeBtn" class="flex items-center gap-3 text-left shrink-0 cursor-pointer">
+        <div class="w-10 h-10 rounded-xl bg-gold text-black font-black flex items-center justify-center text-base shadow">▶</div>
+        <span class="font-black text-base sm:text-lg tracking-wide text-white leading-none">TG КИНО СУВАГ</span>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-1 ml-5">
+        <button type="button" data-nav="home" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold text-gold bg-surface2 cursor-pointer">Нүүр</button>
+        <button type="button" data-nav="movies" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-zinc-300 hover:text-white hover:bg-surface2 cursor-pointer">Бүтэн кино</button>
+        <button type="button" data-nav="series" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-zinc-300 hover:text-white hover:bg-surface2 cursor-pointer">Цуврал</button>
+        <button type="button" data-nav="shorts" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-zinc-300 hover:text-white hover:bg-surface2 cursor-pointer">Богино драма</button>
+        <button type="button" id="topAdminBtn" class="hidden px-3.5 py-2 rounded-xl text-sm font-extrabold text-gold hover:bg-surface2 cursor-pointer">Админ</button>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <div id="userChip" class="hidden sm:flex items-center gap-2 bg-surface border border-border rounded-full px-3 py-1 text-xs">
+        <span id="userChipText" class="text-zinc-200 font-semibold truncate max-w-[140px]"></span>
+        <span id="vipBadge" class="hidden px-1.5 py-0.5 rounded bg-gold/20 text-gold font-extrabold text-[10px]">VIP</span>
+      </div>
+      <button type="button" id="topAuthBtn" class="px-4 py-2 rounded-full bg-gold hover:bg-gold2 text-black font-extrabold text-xs sm:text-sm transition cursor-pointer">
+        Нэвтрэх
+      </button>
+      <button type="button" id="topLogoutBtn" class="hidden px-3.5 py-2 rounded-full bg-surface2 hover:bg-zinc-700 text-zinc-200 font-bold text-xs border border-border cursor-pointer">
+        Гарах
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 pt-5 space-y-5">
+  <!-- HERO CARD (Яг таны анхны загвар) -->
+  <section id="heroCard" class="rounded-2xl border border-border bg-surface overflow-hidden">
+    <div id="heroMediaBox" class="h-36 sm:h-52 w-full bg-[#191922] relative">
+      <img id="heroCoverImg" src="" alt="" class="hidden w-full h-full object-cover opacity-60">
+    </div>
+    <div class="p-5 sm:p-6 space-y-2.5 bg-[#121218]">
+      <span class="inline-block px-3 py-1 rounded-lg bg-gold text-black font-black text-xs tracking-wide">TG КИНО СУВАГ</span>
+      <h1 id="heroTitle" class="text-xl sm:text-2xl font-black text-white tracking-tight">TG КИНО СУВАГ</h1>
+      <p id="heroDesc" class="text-xs sm:text-sm text-zinc-300">720p болон 1080p чанартай кино, цуврал, богино драма.</p>
+    </div>
+  </section>
+
+  <!-- FILTER PILLS + STATUS -->
+  <section id="filterBar" class="flex items-center gap
