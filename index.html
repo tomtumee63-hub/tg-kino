@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TG КИНО СУВАГ</title>
+<style>
+  body{margin:0;background:#0b0b0f;color:#fff;font-family:sans-serif;padding:20px}
+  button{padding:12px 18px;border-radius:10px;border:0;font-weight:700;cursor:pointer;margin-right:8px}
+  .gold{background:#f5b700;color:#000}
+  .dark{background:#222230;color:#fff}
+  #box{margin-top:20px;padding:16px;background:#161622;border:1px solid #333;border-radius:12px}
+  .hide{display:none}
+  input{display:block;width:100%;margin:8px 0 12px;padding:10px;border-radius:8px;border:1px solid #444;background:#0b0b0f;color:#fff}
+</style>
+</head>
+<body>
+
+<h2>TG КИНО СУВАГ</h2>
+<button type="button" class="gold" id="btnLogin">Нэвтрэх</button>
+<button type="button" class="dark" id="btnCode">Эрхийн код</button>
+
+<div id="box" class="hide">
+  <h3 id="boxTitle">Нэвтрэх</h3>
+  <input type="text" id="inpUser" placeholder="Нэр эсвэл имэйл">
+  <input type="password" id="inpPass" placeholder="Нууц үг">
+  <button type="button" class="gold" id="btnOk">Баталгаажуулах</button>
+  <button type="button" class="dark" id="btnClose">Хаах</button>
+  <p id="msg"></p>
+</div>
+
+<script>
+document.getElementById("btnLogin").onclick = function() {
+  document.getElementById("boxTitle").innerText = "Нэвтрэх";
+  document.getElementById("msg").innerText = "";
+  document.getElementById("box").classList.remove("hide");
+};
+document.getElementById("btnCode").onclick = function() {
+  document.getElementById("boxTitle").innerText = "Эрхийн код";
+  document.getElementById("msg").innerText = "Сарын эрх шалгах хэсэг.";
+  document.getElementById("box").classList.remove("hide");
+};
+document.getElementById("btnClose").onclick = function() {
+  document.getElementById("box").classList.add("hide");
+};
+document.getElementById("btnOk").onclick = function() {
+  var u = document.getElementById("inpUser").value;
+  var p = document.getElementById("inpPass").value;
+  if (u === "Chuluut77" && p === "Megan0918$") {
+    document.getElementById("msg").innerText = "Админ амжилттай нэвтэрлээ!";
+  } else {
+    document.getElementById("msg").innerText = "Оруулсан: " + u;
+  }
+};
+</script>
+
+</body>
+</html>
