@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TG KINO SUVAG</title>
+<script>
+window.addEventListener("dragover", function(ev){
+  ev.preventDefault();
+  if(ev.dataTransfer) ev.dataTransfer.dropEffect = "copy";
+}, true);
+window.addEventListener("drop", function(ev){
+  ev.preventDefault();
+}, true);
+</script>
+<style>
+body{margin:0;background:#0b0b0f;color:#f3f4f6;font-family:sans-serif;padding:14px;padding-bottom:70px;position:relative;overflow-x:hidden}
+body::before{
+  content:"TG \041a\0418\041d\041e\0020\0421\0423\0412\0410\0413";
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%) rotate(-18deg);
+  font-size:clamp(32px,8vw,96px);
+  font-weight:900;
+  letter-spacing:4px;
+  color:rgba(245,183,0,0.05);
+  pointer-events:none;
+  z-index:0;
+  white-space:nowrap;
+}
+.top,.box{position:relative;z-index:1}
+button,input,select{font-family:inherit;box-sizing:border-box}
+button{padding:10px 14px;border-radius:8px;border:0;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+.g{background:#f5b700;color:#000}
+.d{background:#222230;color:#fff;border:1px solid #353548}
+.r{background:#7f1d1d;color:#fecaca}
+.hide{display:none}
+.box{background:rgba(21,21,32,0.94);border:1px solid #2b2b3d;border-radius:10px;padding:14px;margin-top:12px}
+input,select{display:block;width:100%;padding:10px;margin:6px 0 12px;border-radius:8px;border:1px solid #38384d;background:#0c0c12;color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #252536;padding:10px 0}
+.m-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.thumb{width:68px;height:46px;object-fit:cover;border-radius:6px;background:#09090d;border:1px solid #2b2b3d;flex-shrink:0}
+.m-title{word-break:break-word;font-size:14px;display:block}
+.m-meta{font-size:11px;color:#f5b700;margin-top:3px;display:block}
+.hint{font-size:12px;color:#a1a1aa;margin-top:-6px;margin-bottom:10px}
+.dropzone{border:2px dashed #f5b700;background:#101018;border-radius:10px;padding:18px;text-align:center;cursor:pointer;margin:8px 0 12px}
+.dropzone.over{background:#1f1b10}
+.player-wrap{position:relative;background:#07070b;border-radius:10px;padding:8px;border:1px solid #2b2b3d;overflow:hidden}
+.player-logo{
+  position:absolute;
+  top:14px;
+  right:14px;
+  background:rgba(11,11,15,0.72);
+  color:#f5b700;
+  border:1px solid rgba(245,183,0,0.45);
+  padding:4px 10px;
+  border-radius:6px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1px;
+  pointer-events:none;
+  z-index:2;
+}
+.cat-bar{margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px}
+.cat-btn{padding:7px 12px;font-size:12px;border-radius:20px;margin:0}
+</style>
+</head>
+<body>
+
+<div class="box top" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:0">
+  <strong id="brandTitle">TG KINO SUVAG</strong>
+  <div>
+    <span id="lblUser" style="color:#f5b700;margin-right:8px"></span>
+    <button type="button" class="g" id="bLoginOpen"></button>
+    <button type="button" class="d hide" id="bLogout"></button>
+    <button type="button" class="g hide" id="bToAdmin"></button>
+    <button type="button" class="d hide" id="bToHome"></button>
+  </div>
+</div>
+
+<div class="box hide" id="boxAuth">
+  <h3 id="tAuth" style="margin-top:0"></h3>
+  <label id="lUser"></label>
+  <input type="text" id="inUser">
+  <label id="lPass"></label>
+  <input type="password" id="inPass">
+  <button type="button" class="g" id="bDoLogin"></button>
+  <button type="button" class="g" id="bDoReg"></button>
+  <button type="button" class="d" id="bCloseAuth"></button>
+  <div id="msgAuth" style="color:#fca5a5;margin-top:8px"></div>
+</div>
+
+<div class="box" id="boxHome">
+  <h3 id="tHome" style="margin-top:0"></h3>
+  <div class="cat-bar" id="catBar"></div>
+  <div id="listHome"></div>
+</div>
+
+<div class="box hide" id="boxAdmin">
+  <h3 id="tAdmin" style="margin-top:0;color:#f5b700"></h3>
+
+  <label id="lAddCat"></label>
+  <select id="selAddCat"></select>
+
+  <label id="lAddQual"></label>
+  <select id="selAddQual">
+    <option value="720p">720p</option>
+    <option value="1080p" selected>1080p</option>
+    <option value="4K">4K</option>
+  </select>
+
+  <div class="dropzone" id="dropZone">
+    <strong id="dzTitle" style="color:#f5b700;display:block;margin-bottom:4px"></strong>
+    <span id="dzSub" style="font-size:12px;color:#a1a1aa"></span>
+    <input type="file" id="inFiles" accept="video/*,.mp4,.mkv,.webm,.mov" multiple style="display:none">
+  </div>
+
+  <label id="lUrl"></label>
+  <input type="text" id="inUrl" placeholder="https://...">
+
+  <button type="button" class="d" id="bDetect"></button>
+  <span id="autoBadge" style="font-size:12px;color:#6ee7b7;margin-left:6px"></span>
+
+  <label id="lTitle" style="margin-top:10px"></label>
+  <input type="text" id="inTitle">
+  <div id="hDetect" class="hint"></div>
+
+  <label id="lBgLogo"></label>
+  <input type="text" id="inBgLogo" placeholder="TG KINO SUVAG">
+
+  <button type="button" class="g" id="bAdd"></button>
+  <div id="msgAdmin" style="color:#6ee7b7;margin-top:8px"></div>
+
+  <h4 id="tList"></h4>
+  <div id="listAdmin"></div>
+
+  <hr style="border-color:#2b2b3d;margin:16px 0">
+
+  <h4 id="tSub"></h4>
+  <label id="lSubEmail"></label>
+  <input type="email" id="inSubEmail" placeholder="user@example.com">
+  <label id="lSubMonths"></label>
+  <select id="selSubMonths">
+    <option value="1">1</option>
+    <option value="3">3</option>
+    <option value="6">6</option>
+    <option value="12">12</option>
+  </select>
+  <button type="button" class="g" id="bGrant"></button>
+  <div id="msgSub" style="color:#6ee7b7;margin-top:6px"></div>
+  <div id="listUsers" style="margin-top:8px"></div>
+
+  <hr style="border-color:#2b2b3d;margin:16px 0">
+
+  <h4 id="tFb"></h4>
+  <label id="lFbUrl"></label>
+  <input type="text" id="inFbUrl">
+  <button type="button" class="g" id="bPushFb"></button>
+  <button type="button" class="d" id="bPullFb"></button>
+  <div id="msgFb" style="color:#6ee7b7;margin-top:8px"></div>
+</div>
+
+<div class="box hide" id="boxPlay">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <strong id="playName"></strong>
+    <button type="button" class="d" id="bClosePlay"></button>
+  </div>
+  <div id="playFrame" style="margin-top:10px"></div>
+</div>
+
+<script>
+var AU = "Chuluut77";
+var AP
