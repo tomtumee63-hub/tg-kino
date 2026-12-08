@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TG КИНО СУВАГ</title>
+<style>
+body{margin:0;background:#0b0b0f;background-size:cover;background-position:center;background-attachment:fixed;background-repeat:no-repeat;color:#f3f4f6;font-family:sans-serif;padding:14px;padding-bottom:80px}
+button,input,select,textarea{font-family:inherit;box-sizing:border-box}
+button{padding:10px 14px;border-radius:8px;border:0;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+.g{background:#f5b700;color:#000}
+.d{background:#222230;color:#fff;border:1px solid #353548}
+.r{background:#7f1d1d;color:#fecaca}
+.sm{padding:6px 10px;font-size:12px;margin:0}
+.hide{display:none}
+.box{background:rgba(21,21,32,0.92);border:1px solid #2b2b3d;border-radius:10px;padding:14px;margin-top:12px;backdrop-filter:blur(4px)}
+input,select,textarea{display:block;width:100%;padding:10px;margin:6px 0 12px;border-radius:8px;border:1px solid #38384d;background:rgba(12,12,18,0.9);color:#fff}
+textarea{min-height:80px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #252536;padding:10px 0;flex-wrap:wrap}
+.bank-card{background:#101019;border:1px solid #f5b700;border-radius:10px;padding:12px;margin-top:10px}
+.movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.m-card{background:rgba(16,16,24,0.94);border:1px solid #2e2e42;border-radius:10px;padding:10px}
+.m-poster{width:100%;height:130px;object-fit:cover;border-radius:6px;background:#09090d;margin-bottom:8px;display:block}
+.q-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.q-label{font-size:12px;color:#d4d4d8;margin-right:4px}
+.drop-zone{border:1px dashed #52526b;border-radius:8px;padding:10px;margin-bottom:12px;background:#101018;font-size:13px;color:#d4d4d8}
+.drop-zone.active{border-color:#f5b700;background:#19170f;color:#f5b700}
+.folder-list{margin-top:8px;margin-bottom:12px}
+.preview-box{background:#0e0e16;border:1px solid #38384d;border-radius:10px;padding:12px;margin-top:12px}
+.preview-title{font-size:13px;color:#f5b700;font-weight:700;margin-bottom:8px}
+.meta-tag{font-size:11px;color:#a1a1aa;margin-bottom:6px}
+.warn-box{background:#2a1414;border:1px solid #ef4444;color:#fecaca;border-radius:8px;padding:10px;font-size:13px;margin-top:8px}
+.featured-wrap{background:rgba(16,16,24,0.94);border:1px solid #2e2e42;border-radius:10px;padding:10px;margin-bottom:14px;min-width:0;max-width:100%;overflow:hidden}
+.featured-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.featured-track{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;min-width:0;max-width:100%}
+.featured-track::-webkit-scrollbar{height:6px}
+.featured-track::-webkit-scrollbar-thumb{background:#353548;border-radius:999px}
+.f-card{width:190px;min-width:190px;max-width:190px;flex:0 0 190px;background:#151520;border:1px solid #38384d;border-radius:10px;padding:8px}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px;margin-top:8px}
+.price-chip{background:#12121b;border:1px solid #38384d;border-radius:8px;padding:8px;font-size:12px}
+.price-chip strong{display:block;color:#f5b700;margin-bottom:2px}
+.vip-box{background:#1b1608;border:1px solid #f5b700;color:#fef08a;border-radius:10px;padding:12px;font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+
+<div class="box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:0">
+  <strong>TG КИНО СУВАГ</strong>
+  <div>
+    <span id="lblUser" style="color:#f5b700;margin-right:8px"></span>
+    <span id="lblPlanInfo" style="font-size:12px;color:#6ee7b7;margin-right:8px"></span>
+    <button type="button" class="g" id="bLoginOpen">Нэвтрэх / Код</button>
+    <button type="button" class="d hide" id="bLogout">Гарах</button>
+    <button type="button" class="g hide" id="bToAdmin">Админ</button>
+    <button type="button" class="d hide" id="bToHome">Нүүр</button>
+  </div>
+</div>
+
+<div class="box hide" id="boxAuth">
+  <h3 style="margin-top:0">Нэвтрэх / Бүртгүүлэх / Эрхийн код</h3>
+  <label>Хэрэглэгчийн нэр эсвэл имэйл</label>
+  <input type="text" id="inUser" placeholder="name@example.com">
+  <label>Нууц үг</label>
+  <input type="password" id="inPass">
+  <label>Эрхийн код</label>
+  <input type="text" id="inPromo" placeholder="Жнь: TG-NEW-1234">
+  <button type="button" class="g" id="bDoLogin">Нэвтрэх</button>
+  <button type="button" class="g" id="bDoReg">Бүртгүүлэх</button>
+  <button type="button" class="d" id="bCloseAuth">Хаах</button>
+  <div id="msgAuth" style="color:#fca5a5;margin-top:8px"></div>
+
+  <div class="bank-card" id="boxPlanPrices">
+    <strong style="color:#f5b700;display:block;margin-bottom:4px">Төлбөрийн үнэ (Өдрөөр ба 1, 3, 6, 12 сар)</strong>
+    <div id="listPlanPrices" class="price-grid"></div>
+  </div>
+
+  <div class="bank-card hide" id="boxUserBankInfo">
+    <strong style="color:#f5b700;display:block;margin-bottom:4px">Хаан Банк</strong>
+    <div id="lblBankAccount" style="font-size:14px;font-weight:700"></div>
+    <div id="lblBankHolder" style="font-size:12px;color:#d4d4d8;margin-top:2px"></div>
+    <div id="lblBankNote" style="font-size:12px;color:#a1a1aa;margin-top:4px"></div>
+    <button type="button" class="d sm" id="bCopyBank" style="margin-top:8px">Данс хуулах</button>
+    <span id="msgBankCopy" style="font-size:12px;color:#6ee7b7;margin-left:8px"></span>
+  </div>
+</div>
+
+<div class="box" id="boxHome">
+  <div class="featured-wrap hide" id="boxFeatured">
+    <div class="featured-head">
+      <strong style="color:#f5b700">Онцлох кино</strong>
+      <button type="button" class="d sm" id="bToggleFeaturedScroll">Зөөлөн урсгал: Асаалттай</button>
+    </div>
+    <div class="featured-track" id="listFeatured"></div>
+  </div>
+
+  <h3 style="margin-top:0">Кинонууд</h3>
+  <div style="margin-bottom:10px">
+    <button type="button" class="g sm" id="catAll">Бүгд</button>
+    <button type="button" class="d sm" id="catShort">Богино драма</button>
+    <button type="button" class="d sm" id="catSeries">Цуврал</button>
+    <button type="button" class="d sm" id="catMovie">Бүтэн кино</button>
+    <button type="button" class="d sm" id="bReverse">Дараалал урвуулах</button>
+  </div>
+  <div id="listHome"></div>
+</div>
+
+<div class="box hide" id="boxAdmin">
+  <h3 style="margin-top:0;color:#f5b700">Админ хэсэг</h3>
+
+  <label>Ангилал</label>
+  <select id="selAddCat">
+    <option value="short">Богино драма</option>
+    <option value="series">Цуврал</option>
+    <option value="movie">Бүтэн кино</option>
+  </select>
+
+  <label>Чанар</label>
+  <select id="selAddQual">
+    <option value="Auto" selected>Auto</option>
+    <option value="144p">144p</option>
+    <option value="240p">240p</option>
+    <option value="360p">360p</option>
+    <option value="480p">480p</option>
+    <option value="720p">720p</option>
+    <option value="1080p">1080p</option>
+    <option value="4K">4K</option>
+  </select>
+
+  <label>Киноны нэр</label>
+  <input type="text" id="inTitle" placeholder="Киноны нэр">
+
+  <label>Видео холбоос (URL)</label>
+  <input type="text" id="inUrl" placeholder="https://...">
+
+  <label>Эсвэл компьютер/утснаас видео файл сонгох</label>
+  <input type="file" id="inLocalFile" accept="video/*">
+
+  <label>Эсвэл киноны фолдер зааж өгөх</label>
+  <input type="file" id="inFolderFiles" accept="video/*" webkitdirectory directory multiple>
+  <div id="listFolderFiles" class="folder-list"></div>
+
+  <div id="dropZone" class="drop-zone">
+    Энд видео файл чирж зөөж тавих эсвэл хуулсан файл/холбоос оруулна уу
+  </div>
+
+  <label>Зургийн холбоос (URL)</label>
+  <input type="text" id="inThumbUrl" placeholder="https://.../poster.jpg">
+
+  <label>Эсвэл компьютер/утснаас зураг сонгох</label>
+  <input type="file" id="inThumbFile" accept="image/*">
+
+  <div class="preview-box">
+    <div class="preview-title">Үзэгчдэд нүүр дээр яг ийм харагдана:</div>
+    <div style="max-width:240px">
+      <div class="m-card" id="adminLivePreview"></div>
+    </div>
+  </div>
+
+  <button type="button" class="g" id="bAdd">Save (Кино хадгалах)</button>
+  <div id="msgAdmin" style="color:#6ee7b7;margin-top:8px"></div>
+
+  <div id="listAdmin" style="margin-top:12px"></div>
+
+  <hr style="border-color:#2b2b3d;margin:16px 0">
+
+  <h4>Арын том фон зураг (Background image)</h4>
+  <label>Арын зургийн холбоос (URL)</label>
+  <input type="text" id="inBgUrl" placeholder="https://.../bg.jpg">
+  <label>Эсвэл компьютер/утснаас арын зураг сонгох</label>
+  <input type="file" id="inBgFile" accept="image/*">
+  <button type="button" class="g" id="bSaveBg">Арын зураг хадгалах</button>
+  <button type="button" class="d" id="bClearBg">Арын зураг арилгах</button>
+  <div id="msgBg" style="color:#6ee7b7;margin-top:6px"></div>
+
+  <hr style="border-color:#2b2b3d;margin:16px 0">
+
+  <h4>Төлбөрийн үнэ тохируулах (Өдрөөр ба 1, 3, 6, 12 сар)</h4>
+  <label>1 өдрийн үнэ (өдрөөр төлбөр авах)</label>
+  <input type="text" id="inPriceDay" placeholder="Жнь: 2,000₮">
+  <label>1 сарын үнэ</label>
+  <input type="text" id="inPrice1m" placeholder="Жнь: 10,000₮">
+  <label>3 сарын үнэ</label>
+  <input type="text" id="inPrice3m" placeholder="Жнь: 25,000₮">
+  <label>6 сарын үнэ</label>
+  <input type="text" id="inPrice6m" placeholder="Жнь: 45,000₮">
+  <label>12 сарын үнэ</label>
+  <input type="text" id="inPrice12m" placeholder="Жнь: 80,000₮">
+  <button type="button" class="g" id="bSavePrices">Үнэ хадгалах</button>
+  <div id="msgPrices" style="color:#6ee7b7;margin-top:6px"></div>
+
+  <hr style="border-color:#2b2b3d;margin:16px 0">
+
+  <h4>Хугацаатай эрхийн код үүсгэх (Өдрөөр ба 1, 3, 6, 12 сар)</h4>
+  <label>Эрхийн код (хоосон орхивол автоматаар үүснэ)</label>
+  <input type="text" id="inPromoCode" placeholder="Жнь: TG-1M-1001">
+  <label>Хугацааны төрөл</label>
+  <select id="selPromoPlan">
+    <option value="day">Өдрөөр</option>
+    <option value="1m">1 сар (30 хоног)</option>
+    <option value="3m">3 сар (90 хоног)</option>
+    <option value="6m">6 сар (180 хоног)</option>
+    <option value="12m">12 сар (365 хоног)</option>
+  </select>
+  <label>Өдрийн тоо (Өдрөөр сонгосон үед)</label>
+  <input type="number" id="inPromoDays" value="1" min="1" max="3650">
+  <label>Хэдэн хүнд ашиглуулах вэ?</label>
+  <input type="number" id="inPromoMaxUses" value="1" min="1" max="10000">
+  <button type="button" class="g" id="bCreatePromo">Эрхийн код үүсгэх</button>
+  <div id="msgPromo" style="color:#6ee7b7;margin-top:6px"></div>
+  <div id="listPromos" style="margin-top:8px"></div>
+
+  <hr style="border-color:#2b2b3d;margin:16px 0">
+
+  <h4>Хаан Банкны данс холбох</h4>
+  <label>Дансны дугаар</label>
+  <input type="text" id="inBankAcc" placeholder="Дансны дугаар">
+  <label>Хүлээн авагчийн нэр</label>
+  <input type="text" id="inBankName" placeholder="Нэр">
+  <label>Гүйлгээний утга / заавар</label>
+  <input type="text" id="inBankNote" placeholder="Шилжүүлэхдээ нэрээ бичнэ үү">
+  <button type="button" class="g" id="bSaveBank">Данс хадгалах</button>
+  <button type="button" class="d" id="bClearBank">Данс салгах</button>
+  <div id="msgBank" style="color:#6ee7b7;margin-top:6px"></div>
+
+  <hr style="border-color:#2b2b3d;margin:16px 0">
+
+  <h4>Firebase синхрончлол</h4>
+  <label>Firebase Realtime DB URL</label>
+  <input type="text" id="inFbUrl">
+  <button type="button" class="g" id="bPushFb">Firebase-д хадгалах</button>
+  <button type="button" class="d" id="bPullFb">Firebase-ээс татах</button>
+  <div id="msgFb" style="color:#6ee7b7;margin-top:8px"></div>
+</div>
+
+<div class="box hide" id="boxPlay">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <strong id="playName"></strong>
+    <div>
+      <button type="button" class="g sm" id="bSaveFromPlay">Save</button>
+      <button type="button" class="d sm" id="bClosePlay">Хаах</button>
+    </div>
+  </div>
+  <div id="qualBar" class="q-bar"></div>
+  <div id="qualStatus" style="font-size:12px;color:#a1a1aa;margin-top:6px"></div>
+  <div id="playFrame" style="margin-top:10px"></div>
+  <div id="msgPlaySave" style="color:#6ee7b7;font-size:12px;margin-top:6px"></div>
+</div>
+
+<script>
+(function(){
+  var AU = "Chuluut77";
+  var AP = "Megan0918$";
+  var DEF_FB = "https://tg-kino-suvag-default-rtdb.firebaseio.com/tgkino.json";
+  var QUALS = ["Auto", "144p", "240p", "360p", "480p", "720p", "1080p", "4K"];
+  var CAT_NAMES = { short: "Богино драма", series: "Цуврал", movie: "Бүтэн кино" };
+  var PLAN_DAYS = { "1m": 30, "3m": 90, "6m": 180, "12m": 365 };
+  var PLAN_LABELS = { "day": "Өдрөөр", "1m": "1 сар", "3m": "3 сар", "6m": "6 сар", "12m": "12 сар" };
+
+  var sess = null;
+  var movs = [];
+  var usrs = {};
+  var promos = {};
+  var prices = { day: "", "1m": "", "3m": "", "6m": "", "12m": "" };
+  var bgImage = "";
+  var activeBgData = "";
+  var fbUrl = DEF_FB;
+  var bankInfo = { acc: "", holder: "", note: "" };
+  var curCat = "all";
+  var curPlayIdx = -1;
+  var curQual = "Auto";
+  var folderVideos = [];
+  var activeThumbData = "";
+  var featuredAutoScroll = true;
+  var featuredPausedByHover = false;
+  var featuredDir = 1;
+
+  function el(id){ return document.getElementById(id); }
+
+  function isBlobUrl(u){
+    return typeof u === "string" && /^blob:/i.test(u.trim());
+  }
+
+  function saveState(){
+    try{ localStorage.setItem("tg_sess", JSON.stringify(sess)); }catch(e){}
+    try{ localStorage.setItem("tg_movs", JSON.stringify(movs)); }catch(e){}
+    try{ localStorage.setItem("tg_usrs", JSON.stringify(usrs)); }catch(e){}
+    try{ localStorage.setItem("tg_promos", JSON.stringify(promos)); }catch(e){}
+    try{ localStorage.setItem("tg_prices", JSON.stringify(prices)); }catch(e){}
+    try{ localStorage.setItem("tg_bg", bgImage); }catch(e){}
+    try{ localStorage.setItem("tg_fb", fbUrl); }catch(e){}
+    try{ localStorage.setItem("tg_bank", JSON.stringify(bankInfo)); }catch(e){}
+  }
+
+  function loadState(){
+    try{ sess = JSON.parse(localStorage.getItem("tg_sess") || "null"); }catch(e){ sess = null; }
+    try{ movs = JSON.parse(localStorage.getItem("tg_movs") || "[]"); }catch(e){ movs = []; }
+    try{ usrs = JSON.parse(localStorage.getItem("tg_usrs") || "{}"); }catch(e){ usrs = {}; }
+    try{ promos = JSON.parse(localStorage.getItem("tg_promos") || "{}"); }catch(e){ promos = {}; }
+    try{
+      var pr = JSON.parse(localStorage.getItem("tg_prices") || "null");
+      if(pr && typeof pr === "object") prices = Object.assign({ day: "", "1m": "", "3m": "", "6m": "", "12m": "" }, pr);
+    }catch(e){}
+    try{ bgImage = localStorage.getItem("tg_bg") || ""; }catch(e){ bgImage = ""; }
+    try{ fbUrl = localStorage.getItem("tg_fb") || DEF_FB; }catch(e){ fbUrl = DEF_FB; }
+    try{
+      var b = JSON.parse(localStorage.getItem("tg_bank") || "null");
+      if(b && typeof b === "object") bankInfo = b;
+    }catch(e){}
+    if(!Array.isArray(movs)) movs = [];
+    if(!promos || typeof promos !== "object") promos = {};
+  }
+
+  function isAdmin(){ return !!(sess && sess.r === "a"); }
+
+  function applyBackgroundImage(){
+    if(bgImage && String(bgImage).trim()){
+      var cleanBg = String(bgImage).trim().replace(/"/g, "%22");
+      document.body.style.backgroundImage = 'linear-gradient(rgba(11,11,15,0.72), rgba(11,11,15,0.82)), url("' + cleanBg + '")';
+    }else{
+      document.body.style.backgroundImage = "none";
+    }
+  }
+
+  function isUserPaidActive(uObj){
+    if(!uObj || !uObj.paid) return false;
+    if(!uObj.expiresAt) return true;
+    return Number(uObj.expiresAt) > Date.now();
+  }
+
+  function hasPaidAccess(){
+    if(isAdmin()) return true;
+    if(!sess || !sess.n) return false;
+    var k = String(sess.n).toLowerCase();
+    var uObj = usrs && usrs[k];
+    if(uObj) return isUserPaidActive(uObj);
+    if(sess.paid){
+      if(!sess.expiresAt) return true;
+      return Number(sess.expiresAt) > Date.now();
+    }
+    return false;
+  }
+
+  function formatExpiryShort(expMs){
+    if(!expMs) return "";
+    var d = new Date(Number(expMs));
+    if(isNaN(d.getTime())) return "";
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + " хүртэл";
+  }
+
+  function renderPricesListHtml(){
+    var items = [
+      { label: "Өдрөөр (1 өдөр)", val: prices.day },
+      { label: "1 сар", val: prices["1m"] },
+      { label: "3 сар", val: prices["3m"] },
+      { label: "6 сар", val: prices["6m"] },
+      { label: "12 сар", val: prices["12m"] }
+    ];
+    var h = "";
+    for(var i=0;i<items.length;i++){
+      var v = (items[i].val || "").trim();
+      h += '<div class="price-chip"><strong>' + items[i].label + '</strong><span>' + (v ? v : "Тохируулаагүй") + '</span></div>';
+    }
+    return h;
+  }
+
+  function renderPricesForm(){
+    if(el("inPriceDay")) el("inPriceDay").value = prices.day || "";
+    if(el("inPrice1m")) el("inPrice1m").value = prices["1m"] || "";
+    if(el("inPrice3m")) el("inPrice3m").value = prices["3m"] || "";
+    if(el("inPrice6m")) el("inPrice6m").value = prices["6m"] || "";
+    if(el("inPrice12m")) el("inPrice12m").value = prices["12m"] || "";
+    if(el("listPlanPrices")) el("listPlanPrices").innerHTML = renderPricesListHtml();
+  }
+
+  function makePosterCanvas(title, accentText){
+    try{
+      var c = document.createElement("canvas");
+      c.width = 480;
+      c.height = 270;
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = "#12121b";
+      ctx.fillRect(0, 0, 480, 270);
+      ctx.strokeStyle = "#f5b700";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(14, 14, 452, 242);
+
+      ctx.fillStyle = "#f5b700";
+      ctx.font = "bold 24px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("TG КИНО СУВАГ", 240, 108);
+
+      ctx.fillStyle = "#f3f4f6";
+      ctx.font = "15px sans-serif";
+      var clean = String(title || "Кино").slice(0, 40);
+      ctx.fillText(clean, 240, 146);
+
+      if(accentText){
+        ctx.fillStyle = "#a1a1aa";
+        ctx.font = "12px sans-serif";
+        ctx.fillText(String(accentText).slice(0, 48), 240, 178);
+      }
+      return c.toDataURL("image/jpeg", 0.78);
+    }catch(e){
+      return "";
+    }
+  }
+
+  function isInvalidThumb(u){
+    if(!u) return true;
+    var s = String(u).trim();
+    if(!s) return true;
+    if(s === "https://..." || s.indexOf("https://.../") === 0 || s.endsWith("/poster.jpg")) return true;
+    return false;
+  }
+
+  function resolveCurrentThumb(title){
+    var urlVal = (el("inThumbUrl").value || "").trim();
+    if(urlVal && !isInvalidThumb(urlVal)) return urlVal;
+    if(activeThumbData) return activeThumbData;
+    return makePosterCanvas(title, "TG КИНО СУВАГ");
+  }
+
+  function getCardPoster(m){
+    var mCat = (m && m.cat) || "short";
+    var title = (m && m.t) || "Кино";
+    if(m && m.thumb && !isInvalidThumb(m.thumb)){
+      return String(m.thumb).trim();
+    }
+    return makePosterCanvas(title, CAT_NAMES[mCat] || mCat);
+  }
+
+  function attachPosterFallback(container){
+    if(!container) return;
+    var imgs = container.querySelectorAll("img.m-poster");
+    for(var i=0;i<imgs.length;i++){
+      imgs[i].onerror = function(){
+        var fb = makePosterCanvas(this.getAttribute("data-ptitle") || "Кино", this.getAttribute("data-pcat") || "TG КИНО СУВАГ");
+        if(fb && this.src !== fb){
+          this.style.display = "block";
+          this.src = fb;
+        }
+      };
+    }
+  }
+
+  function renderAdminLivePreview(){
+    var box = el("adminLivePreview");
+    if(!box) return;
+    var t = (el("inTitle").value || "").trim() || "Шинэ киноны нэр";
+    var catKey = el("selAddCat").value || "short";
+    var qual = el("selAddQual").value || "Auto";
+    var thumb = resolveCurrentThumb(t);
+    var safeTitle = t.replace(/"/g, "&quot;");
+    box.innerHTML =
+      '<img class="m-poster" src="' + thumb + '" alt="" data-ptitle="' + safeTitle + '" data-pcat="' + (CAT_NAMES[catKey] || catKey) + '">' +
+      '<div class="meta-tag">' + (CAT_NAMES[catKey] || catKey) + '</div>' +
+      '<div style="font-weight:700;margin-bottom:4px">' + t + '</div>' +
+      '<div style="font-size:12px;color:#f5b700">Чанар: ' + qual + '</div>';
+    attachPosterFallback(box);
+  }
+
+  function captureVideoFrame(videoSrc, movieIdx, fallbackTitle){
+    if(!videoSrc) return;
+
+    var ytMatch = videoSrc.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?]+)/);
+    if(ytMatch && ytMatch[1]){
+      var ytThumb = "https://img.youtube.com/vi/" + ytMatch[1] + "/hqdefault.jpg";
+      if(movs[movieIdx]){
+        movs[movieIdx].thumb = ytThumb;
+        saveState();
+        renderHome();
+      }
+      return;
+    }
+
+    try{
+      var v = document.createElement("video");
+      v.muted = true;
+      v.playsInline = true;
+      v.preload = "auto";
+      if(!isBlobUrl(videoSrc)){
+        v.crossOrigin = "anonymous";
+      }
+      v.src = videoSrc;
+
+      function grabFrame(){
+        try{
+          var w = v.videoWidth || 480;
+          var h = v.videoHeight || 270;
+          var c = document.createElement("canvas");
+          c.width = 480;
+          c.height = Math.max(180, Math.round(480 * (h / w)));
+          var ctx = c.getContext("2d");
+          ctx.drawImage(v, 0, 0, c.width, c.height);
+          var dataUrl = c.toDataURL("image/jpeg", 0.78);
+          if(dataUrl && dataUrl.indexOf("data:image/jpeg") === 0){
+            activeThumbData = dataUrl;
+            renderAdminLivePreview();
+            if(movs[movieIdx]){
+              movs[movieIdx].thumb = dataUrl;
+              saveState();
+              renderHome();
+            }
+          }
+        }catch(e){}
+      }
+
+      v.onloadedmetadata = function(){
+        try{
+          var targetT = (v.duration && isFinite(v.duration) && v.duration > 1) ? Math.min(2, v.duration * 0.12) : 0.2;
+          v.currentTime = targetT;
+        }catch(e){
+          grabFrame();
+        }
+      };
+
+      v.onseeked = grabFrame;
+      v.onloadeddata = function(){
+        if(!v.seeking) grabFrame();
+      };
+    }catch(e){}
+  }
+
+  function renderBank(){
+    var hasAcc = !!(bankInfo && bankInfo.acc && String(bankInfo.acc).trim());
+    el("boxUserBankInfo").className = hasAcc ? "bank-card" : "bank-card hide";
+    el("lblBankAccount").textContent = hasAcc ? ("Данс: " + bankInfo.acc + " (Хаан Банк)") : "";
+    el("lblBankHolder").textContent = (bankInfo && bankInfo.holder) ? ("Хүлээн авагч: " + bankInfo.holder) : "";
+    el("lblBankNote").textContent = (bankInfo && bankInfo.note) ? bankInfo.note : "";
+    el("inBankAcc").value = (bankInfo && bankInfo.acc) || "";
+    el("inBankName").value = (bankInfo && bankInfo.holder) || "";
+    el("inBankNote").value = (bankInfo && bankInfo.note) || "";
+  }
+
+  function renderTop(){
+    if(sess){
+      el("lblUser").textContent = sess.n;
+      el("bLoginOpen").className = "g hide";
+      el("bLogout").className = "d";
+      el("bToAdmin").className = isAdmin() ? "g" : "g hide";
+      if(el("lblPlanInfo")){
+        if(isAdmin()){
+          el("lblPlanInfo").textContent = "[Админ]";
+        }else if(hasPaidAccess()){
+          var k = String(sess.n || "").toLowerCase();
+          var exp = (usrs[k] && usrs[k].expiresAt) || sess.expiresAt || 0;
+          el("lblPlanInfo").textContent = exp ? ("[" + formatExpiryShort(exp) + "]") : "[Идэвхтэй]";
+        }else{
+          el("lblPlanInfo").textContent = "[Эрхгүй]";
+        }
+      }
+    }else{
+      el("lblUser").textContent = "";
+      if(el("lblPlanInfo")) el("lblPlanInfo").textContent = "";
+      el("bLoginOpen").className = "g";
+      el("bLogout").className = "d hide";
+      el("bToAdmin").className = "g hide";
+    }
+  }
+
+  function renderFeatured(){
+    var wrap = el("boxFeatured");
+    var track = el("listFeatured");
+    if(!wrap || !track) return;
+
+    var validItems = [];
+    for(var i=0;i<movs.length;i++){
+      if(movs[i] && movs[i].u){
+        validItems.push({ idx: i, m: movs[i] });
+      }
+    }
+
+    if(validItems.length < 2){
+      wrap.className = "featured-wrap hide";
+      track.innerHTML = "";
+      return;
+    }
+
+    wrap.className = "featured-wrap";
+    var html = "";
+    for(var k=0;k<validItems.length;k++){
+      var item = validItems[k];
+      var m = item.m;
+      var mCat = m.cat || "short";
+      var posterSrc = getCardPoster(m);
+      var safeTitle = String(m.t || "Кино").replace(/"/g, "&quot;");
+      html += '<div class="f-card">';
+      html += '<img class="m-poster" style="height:105px" src="' + posterSrc + '" alt="" data-ptitle="' + safeTitle + '" data-pcat="' + (CAT_NAMES[mCat] || mCat) + '">';
+      html += '<div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px">' + (m.t || "Кино") + '</div>';
+      html += '<div style="font-size:11px;color:#f5b700;margin-bottom:6px">' + (m.qual || "Auto") + '</div>';
+      html += '<button type="button" class="g sm" data-fplay="' + item.idx + '">Үзэх</button>';
+      html += '</div>';
+    }
+    track.innerHTML = html;
+    attachPosterFallback(track);
+
+    var fBtns = track.querySelectorAll("button[data-fplay]");
+    for(var j=0;j<fBtns.length;j++){
+      fBtns[j].onclick = function(){
+        playMovie(Number(this.getAttribute("data-fplay")));
+      };
+    }
+  }
+
+  function startFeaturedMarquee(){
+    var track = el("listFeatured");
+    if(!track) return;
+
+    track.addEventListener("mouseenter", function(){ featuredPausedByHover = true; });
+    track.addEventListener("mouseleave", function(){ featuredPausedByHover = false; });
+    track.addEventListener("touchstart", function(){ featuredPausedByHover = true; }, { passive: true });
+    track.addEventListener("touchend", function(){ featuredPausedByHover = false; }, { passive: true });
+
+    var lastTime = 0;
+    function step(now){
+      if(!lastTime) lastTime = now;
+      var dt = Math.min(40, now - lastTime);
+      lastTime = now;
+
+      var maxScroll = track.scrollWidth - track.clientWidth;
+      if(featuredAutoScroll && !featuredPausedByHover && maxScroll > 4){
+        track.scrollLeft += featuredDir * (dt * 0.016);
+        if(track.scrollLeft >= maxScroll - 1){
+          track.scrollLeft = maxScroll - 1;
+          featuredDir = -1;
+        }else if(track.scrollLeft <= 0){
+          track.scrollLeft = 0;
+          featuredDir = 1;
+        }
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  var bFeatToggle = el("bToggleFeaturedScroll");
+  if(bFeatToggle){
+    bFeatToggle.onclick = function(){
+      featuredAutoScroll = !featuredAutoScroll;
+      this.textContent = "Зөөлөн урсгал: " + (featuredAutoScroll ? "Асаалттай" : "Унтарсан");
+    };
+  }
+
+  function renderHome(){
+    renderFeatured();
+    var html = '<div class="movie-grid">';
+    var count = 0;
+    for(var i=0;i<movs.length;i++){
+      var m = movs[i];
+      if(!m || !m.u) continue;
+      var mCat = m.cat || "short";
+      if(curCat !== "all" && mCat !== curCat) continue;
+      count++;
+      var posterSrc = getCardPoster(m);
+      var safeTitle = String(m.t || "Кино").replace(/"/g, "&quot;");
+      html += '<div class="m-card">';
+      html += '<img class="m-poster" src="' + posterSrc + '" alt="" data-ptitle="' + safeTitle + '" data-pcat="' + (CAT_NAMES[mCat] || mCat) + '">';
+      html += '<div class="meta-tag">' + (CAT_NAMES[mCat] || mCat) + '</div>';
+      html += '<div style="font-weight:700;margin-bottom:4px">' + (m.t || "Кино") + '</div>';
+      html += '<div style="font-size:12px;color:#f5b700;margin-bottom:8px">' + (m.qual || "Auto") + '</div>';
+      html += '<button type="button" class="g sm" data-play="' + i + '">Үзэх</button>';
+      html += '</div>';
+    }
+    html += '</div>';
+    el("listHome").innerHTML = count ? html : "Кино байхгүй байна.";
+    attachPosterFallback(el("listHome"));
+
+    var btns = el("listHome").querySelectorAll("button[data-play]");
+    for(var j=0;j<btns.length;j++){
+      btns[j].onclick = function(){ playMovie(Number(this.getAttribute("data-play"))); };
+    }
+  }
+
+  function renderQualButtons(){
+    var html = '<span class="q-label">Quality:</span>';
+    for(var i=0;i<QUALS.length;i++){
+      var q = QUALS[i];
+      html += '<button type="button" class="sm ' + (q === curQual ? "g" : "d") + '" data-q="' + q + '">' + q + '</button>';
+    }
+    el
