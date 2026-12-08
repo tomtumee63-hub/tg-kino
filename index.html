@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TG КИНО СУВАГ</title>
+<style>
+body{margin:0;background:#0b0b0f;color:#fff;font-family:sans-serif;padding:16px}
+button{padding:10px 14px;border-radius:9px;border:0;font-weight:700;cursor:pointer;margin-right:8px}
+.gold{background:#f5b700;color:#000}
+.dark{background:#222230;color:#fff}
+#errBox{background:#7f1d1d;color:#fecaca;padding:10px;border-radius:8px;margin-top:12px;display:none;white-space:pre-wrap}
+#outBox{background:#151520;border:1px solid #333;padding:12px;border-radius:8px;margin-top:12px}
+</style>
+</head>
+<body>
+
+<h2>TG КИНО СУВАГ</h2>
+<button type="button" class="gold" id="t1">Нэвтрэх тест</button>
+<button type="button" class="dark" id="t2">Админ тест</button>
+
+<div id="errBox"></div>
+<div id="outBox">Бэлэн байна.</div>
+
+<script>
+window.onerror = function(msg, src, line) {
+  var b = document.getElementById("errBox");
+  b.style.display = "block";
+  b.innerText = "Алдаа: " + msg + "\nМөр: " + line;
+};
+
+document.getElementById("t1").onclick = function() {
+  document.getElementById("outBox").innerText = "Нэвтрэх товч ажиллалаа!";
+};
+
+document.getElementById("t2").onclick = function() {
+  document.getElementById("outBox").innerText = "Админ товч ажиллалаа!";
+};
+</script>
+
+</body>
+</html>
