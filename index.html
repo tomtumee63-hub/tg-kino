@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TG КИНО СУВАГ</title>
+<style>
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:clip}
+body{background:#0b0b0f;color:#f3f4f6;font-family:sans-serif;padding:14px;padding-bottom:80px;position:relative}
+#bgLogoImg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-10deg);max-width:78vw;max-height:58vh;object-fit:contain;opacity:0.09;pointer-events:none;z-index:0;display:none}
+.top,.box{position:relative;z-index:1;max-width:100%;box-sizing:border-box}
+button,input,select,textarea{font-family:inherit;box-sizing:border-box;max-width:100%}
+button{padding:10px 14px;border-radius:8px;border:0;font-weight:700;cursor:pointer;margin:4px 4px 4px 0;-webkit-tap-highlight-color:transparent}
+.g{background:#f5b700;color:#000}
+.d{background:#222230;color:#fff;border:1px solid #353548}
+.r{background:#7f1d1d;color:#fecaca}
+.sm{padding:6px 10px;font-size:12px;margin:0}
+.hide{display:none!important}
+.box{background:rgba(21,21,32,0.95);border:1px solid #2b2b3d;border-radius:10px;padding:14px;margin-top:12px}
+input,select,textarea{display:block;width:100%;padding:10px;margin:6px 0 12px;border-radius:8px;border:1px solid #38384d;background:#0c0c12;color:#fff}
+textarea{min-height:84px;resize:vertical}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #252536;padding:10px 0;flex-wrap:wrap}
+.m-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.thumb{width:68px;height:46px;object-fit:cover;border-radius:6px;background:#09090d;border:1px solid #2b2b3d;flex-shrink:0}
+.m-title{word-break:break-word;overflow-wrap:anywhere;font-size:14px;display:block;font-weight:700}
+.m-meta{font-size:11px;color:#f5b700;margin-top:3px;display:block}
+.hint{font-size:12px;color:#a1a1aa;margin-top:-6px;margin-bottom:10px}
+.dropzone{border:2px dashed #f5b700;background:#101018;border-radius:10px;padding:18px;text-align:center;cursor:pointer;margin:8px 0 12px}
+.player-wrap{position:relative;background:#07070b;border-radius:10px;padding:8px;border:1px solid #2b2b3d;overflow:hidden;max-width:100%}
+.player-logo{position:absolute;top:14px;right:14px;background:rgba(11,11,15,0.72);color:#f5b700;border:1px solid rgba(245,183,0,0.45);padding:4px 10px;border-radius:6px;font-size:11px;font-weight:800;pointer-events:none;z-index:2}
+.qual-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.cat-bar{margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.cat-group{display:flex;flex-wrap:wrap;gap:6px}
+.cat-btn{padding:7px 12px;font-size:12px;border-radius:20px;margin:0}
+.movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr));gap:14px}
+.m-card{background:#101018;border:1px solid #2e2e42;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.m-poster{width:100%;height:140px;object-fit:cover;background:#09090d;display:block}
+.m-body{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-between;min-width:0}
+.m-actions{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.ord-btns{display:flex;gap:4px}
+.code-box{background:#0c0c12;border:1px solid #353548;border-radius:8px;padding:10px;margin-top:8px}
+.badge-tag{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:700;background:#222230;color:#f5b700;margin-left:6px}
+.edit-box{background:#12121d;border:1px solid #f5b700;border-radius:10px;padding:12px;margin-bottom:12px}
+.bank-card{background:#101019;border:1px solid rgba(245,183,0,0.45);border-radius:10px;padding:12px;margin-top:10px}
+#errBanner{background:#7f1d1d;color:#fecaca;padding:10px;border-radius:8px;margin-bottom:10px;font-size:12px;display:none}
+</style>
+<script>
+window.onerror = function(msg, url, line){
+  var b = document.getElementById("errBanner");
+  if(b){ b.style.display = "block"; b.textContent = "Алдаа: " + msg + " (мөр " + line + ")"; }
+};
+</script>
+</head>
+<body>
+
+<div id="errBanner"></div>
+<img id="bgLogoImg" alt="">
+
+<div class="box top" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:0">
+  <strong id="brandTitle">TG КИНО СУВАГ</strong>
+  <div>
+    <span id="lblUser" style="color:#f5b700;margin-right:8px"></span>
+    <button type="button" class="g" id="bLoginOpen" onclick="uiOpenAuth()">Нэвтрэх / Код</button>
+    <button type="button" class="d hide" id="bLogout" onclick="uiLogout()">Гарах</button>
+    <button type="button" class="g hide" id="bToAdmin" onclick="uiShowAdmin()">Админ</button>
+    <button type="button" class="d hide" id="bToHome" onclick="uiShowHome()">Нүүр</button>
+  </div>
+</div>
+
+<div class="box hide" id="boxAuth">
+  <h3 style="margin-top:0">Нэвтрэх / Бүртгүүлэх / Эрхийн код</h3>
+  <label>Хэрэглэгчийн нэр эсвэл имэйл</label>
+  <input type="text" id="inUser" placeholder="name@example.com">
+  <label>Нууц үг</label>
+  <input type="password" id="inPass">
+  <label>Эрхийн код (шинэ эсвэл сунгалтын код байвал оруулна)</label>
+  <input type="text" id="inPromo" placeholder="Жнь: TG-NEW-8492">
+  <button type="button" class="g" onclick="uiAuth(false)">Нэвтрэх</button>
+  <button type="button" class="g" onclick="uiAuth(true)">Бүртгүүлэх</button>
+  <button type="button" class="d" onclick="uiCloseAuth()">Хаах</button>
+  <div id="msgAuth" style="color:#fca5a5;margin-top:8px"></div>
+
+  <div class="bank-card hide" id="boxUserBankInfo">
+    <strong style="color:#f5b700;display:block;margin-bottom:4px">Хаан Банк — Төлбөр шилжүүлэх данс</strong>
+    <div id="lblBankAccount" style="font-size:14px;font-weight:700"></div>
+    <div id="lblBankHolder" style="font-size:12px;color:#d4d4d8;margin-top:2px"></div>
+    <div id="lblBankNote" style="font-size:12px;color:#a1a1aa;margin-top:4px"></div>
+    <button type="button" class="d sm" onclick="uiCopyBank()" style="margin-top:8px">Данс хуулах</button>
+    <span id="msgBankCopy" style="font-size:12px;color:#6ee7b7;margin-left:8px"></span>
+  </div>
+</div>
+
+<div class="box" id="boxHome">
+  <h3 style="margin-top:0">Кинонууд</h3>
+  <div class="cat-bar" id="catBar">
+    <div class="cat-group">
+      <button type="button" class="cat-btn g" onclick="uiSetCat('all')">Бүгд</button>
+      <button type="button" class="cat-btn d" onclick="uiSetCat('short')">Богино драма</button>
+      <button type="button" class="cat-btn d" onclick="uiSetCat('series')">Цуврал</button>
+      <button type="button" class="cat-btn d" onclick="uiSetCat('movie')">Бүтэн кино</button>
+    </div>
+    <button type="button" class="d sm" onclick="uiReverse()">Урвуулах</button>
+  </div>
+  <div id="boxQuickEdit" class="edit-box hide">
+    <strong style="color:#f5b700;display:block;margin-bottom:8px">Киноны зураг, нэр &amp; чанарын холбоос засах</strong>
+    <label>Киноны нэр</label>
+    <input type="text" id="inEditTitle" placeholder="Киноны шинэ нэр...">
+    <label>Зургийн холбоос (URL)</label>
+    <input type="text" id="inEditThumbUrl" placeholder="https://.../poster.jpg">
+    <label>Эсвэл зураг файл сонгох</label>
+    <input type="file" id="inEditThumbFile" accept="image/*" onchange="uiPickEditThumb(this)">
+    <label>720p холбоос</label>
+    <input type="text" id="inEditQ720">
+    <label>1080p холбоос</label>
+    <input type="text" id="inEditQ1080">
+    <label>4K холбоос</label>
+    <input type="text" id="inEditQ4K">
+    <button type="button" class="g sm" onclick="uiSaveQuickEdit()">Хадгалах</button>
+    <button type="button" class="d sm" onclick="uiCancelQuickEdit()">Болих</button>
+  </div>
+  <div id="listHome"></div>
+</div>
+
+<div class="box hide" id="boxAdmin">
+  <h3 style="margin-top:0;color:#f5b700">Админ хэсэг</h3>
+
+  <label>Кино ангилал</label>
+  <select id="selAddCat">
+    <option value="short">Богино драма</option>
+    <option value="series">Цуврал</option>
+    <option value="movie">Бүтэн кино</option>
+  </select>
+
+  <label>Үндсэн видео чанар (720p / 1080p / 4K)</label>
+  <select id="selAddQual">
+    <option value="720p">720p</option>
+    <option value="1080p" selected>1080p</option>
+    <option value="4K">4K</option>
+  </select>
+
+  <div class="dropzone" onclick="document.getElementById('inFiles').click()">
+    <strong style="color:#f5b700;display:block;margin-bottom:4px">+ Кино файл энд дарж сонгох</strong>
+    <span style="font-size:12px;color:#a1a1aa">MP4 / Видео файл оруулахад нэр авто таниж, зураг нь автоматаар авагдана</span>
+    <input type="file" id="inFiles" accept="video/*,.mp4,.mkv,.webm,.mov" multiple style="display:none" onchange="uiHandleFiles(this)">
+  </div>
+
+  <label>YouTube / Facebook / Видео холбоос (URL)</label>
+  <input type="text" id="inUrl" oninput="uiDetect(false,'url')" placeholder="https://youtube.com/watch?v=... эсвэл https://facebook.com/.../videos/...">
+
+  <button type="button" class="d" onclick="uiDetect(true,'url')">Хятад / Кино нэр авто таних</button>
+  <span id="autoBadge" style="font-size:12px;color:#6ee7b7;margin-left:6px"></span>
+
+  <label style="margin-top:10px">Киноны нэр</label>
+  <input type="text" id="inTitle" oninput="uiDetect(false,'title')">
+
+  <label>720p тусдаа холбоос</label>
+  <input type="text" id="inQ720">
+  <label>1080p тусдаа холбоос</label>
+  <input type="text" id="inQ1080">
+  <label>4K тусдаа холбоос</label>
+  <input type="text" id="inQ4K">
+
+  <label>Зургийн холбоос (URL)</label>
+  <input type="text" id="inThumbUrl">
+  <label>Эсвэл зураг файл сонгох</label>
+  <input type="file" id="inThumbFile" accept="image/*" onchange="uiPickAddThumb(this)">
+
+  <button type="button" class="g" onclick="uiAddMovie()">+ Кино нэмэх</button>
+  <button type="button" class="d" onclick="uiRegrabThumbs()">Бүх киноны зураг дахин татах</button>
+  <div id="msgAdmin" style="color:#6ee7b7;margin-top:8px"></div>
+
+  <hr style="border-color:#2b2b3d;margin:16px 0">
+
+  <h4>1–50 киног 1 даралтаар оруулах</h4>
+  <textarea id="txtBulkUrls" placeholder="Мөр бүрд 1 видео холбоос бичнэ"></textarea>
+  <button type="button" class="g" onclick="uiAddBulk50()">1–50 киног 1 даралтаар нэмэх</button>
+  <div id="msgBulk50" style="color:#6ee7b7;margin-top:6px"></div>
+
+  <hr style="border-color:#2b2b3d;margin:16px 0">
+
+  <label>Арын том фон текст / Кино логоны нэр</label>
+  <input type="text" id="inBgLogo" oninput="uiChangeBgText(this.value)">
+  <label>Арын том фон лого зураг (URL)</label>
+  <input type="text" id="inBgLogoImgUrl" oninput="uiChangeBgImgUrl(this.value)">
+  <label>Эсвэл арын лого зураг файл сонгох</label>
+  <input type="file" id="inBgLogoImgFile" accept="image/*" onchange="uiChangeBgImgFile(this)">
+  <button type="button" class="d" onclick="uiClearBgImg()">Арын лого зураг арилгах</button>
+
+  <h4>Бүртгэлтэй кинонууд</h4>
+  <div id="listAdmin"></div>
+
+  <hr style="border-color:#2b2b3d;margin:16px 0">
+
+  <h4>Хаан Банкны данс холбох тохиргоо</h4>
+  <label>Хаан Банкны дансны дугаар</label>
+  <input type="text" id="inBankAcc">
+  <label>Данс эзэмшигчийн нэр</label>
+  <input type="text" id="inBankName">
+  <label>Гүйлгээний утга / заавар</label>
+  <input type="text" id="inBankNote">
+  <button type="button" class="g" onclick="uiSaveBank()">Данс холбох / Хадгалах</button>
+  <button type="button" class="d" onclick="uiClearBank()">Данс салгах</button>
+  <div id="msgBank" style="color:#6ee7b7;margin-top:6px"></div>
+
+  <hr style="border-color:#2b2b3d;margin:16px 0">
+
+  <h4>Шинэ болон хуучин хүмүүст код илгээх</h4>
+  <select id="selCodeAudience">
+    <option value="new">Шинэ хүнд илгээх код</option>
+    <option value="old">Хуучин хүнд илгээх код (сунгалт)</option>
+  </select>
+  <input type="text" id="inCodeTarget" placeholder="user@example.com">
+  <select id="selCodeMonths">
+    <option value="1">1 сар</option>
+    <option value="3">3 сар</option>
+    <option value="6">6 сар</option>
+    <option value="12">12 сар</option>
+  </select>
+  <button type="button" class="g" onclick="uiGenCode()">Код үүсгэх</button>
+  <button type="button" class="d" onclick="uiCopyCode()">Код &amp; Мессеж хуулах</button>
+  <div id="msgCode" style="color:#6ee7b7;margin-top:6px"></div>
+  <div class="code-box">
+    <div style="font-size:12px;color:#a1a1aa">Үүссэн код: <strong id="lblGenCode" style="color:#f5b700">-</strong></div>
+    <textarea id="txtShareMsg"></textarea>
+  </div>
+  <div id="listCodes" style="margin-top:8px"></div>
+
+  <hr style="border-color:#2b2b3d;margin:16px 0">
+
+  <h4>Хэрэглэгчдэд шууд сарын эрх олгох</h4>
+  <input type="email" id="inSubEmail" placeholder="user@example.com">
+  <select id="selSubMonths">
+    <option value="1">1 сар</option>
+    <option value="3">3 сар</option>
+    <option value="6">6 сар</option>
+    <option value="12">12 сар</option>
+  </select>
+  <button type="button" class="g" onclick="uiGrant()">Эрх олгох</button>
+  <div id="msgSub" style="color:#6ee7b7;margin-top:6px"></div>
+  <div id="listUsers" style="margin-top:8px"></div>
+
+  <hr style="border-color:#2b2b3d;margin:16px 0">
+
+  <h4>Firebase синхрончлол</h4>
+  <input type="text" id="inFbUrl">
+  <button type="button" class="g" onclick="uiPushFb()">Firebase-д хадгалах</button>
+  <button type="button" class="d" onclick="uiPullFb()">Firebase-ээс татах</button>
+  <div id="msgFb" style="color:#6ee7b7;margin-top:8px"></div>
+</div>
+
+<div class="box hide" id="boxPlay">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <strong id="playName"></strong>
+    <button type="button" class="d" onclick="uiClosePlay()">Хаах</button>
+  </div>
+  <div class="qual-bar" id="qualBar"></div>
+  <div id="playFrame" style="margin-top:6px"></div>
+</div>
+
+<input type="file" id="inRowThumbPicker" accept="image/*" style="display:none" onchange="uiPickRowThumb(this)">
+
+<script>
+var AU = "Chuluut77";
+var AP = "Megan0918$";
+var DEF_FB = "https://tg-kino-suvag-default-rtdb.firebaseio.com/tgkino.json";
+var DEF_LOGO = "TG КИНО СУВАГ";
+var DEF_THUMB = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="150"><rect width="100%" height="100%" fill="#12121a"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#f5b700" font-family="sans-serif" font-size="18" font-weight="bold">TG KINO</text></svg>');
+
+var sess = null, movs = [], usrs = {}, codes = [];
+var fbUrl = DEF_FB, bgLogo = DEF_LOGO, bgLogoImg = "";
+var bankInfo = { acc: "", holder: "", note: "" };
+var curCat = "all", pendingThumbData = "", quickEditThumbData = "";
+var quickEditIdx = -1, rowPickIdx = -1, activePlayIdx = -1, activePlayQual = "1080p";
+var CAT_MAP = { short: "Богино драма", series: "Цуврал", movie: "Бүтэн кино" };
+
+function el(id){ return document.getElementById(id); }
+
+function loadState(){
+  try{ sess = JSON.parse(localStorage.getItem("k_s") || "null"); }catch(e){ sess = null; }
+  try{ movs = JSON.parse(localStorage.getItem("k_m") || "[]"); }catch(e){ movs = []; }
+  try{ usrs = JSON.parse(localStorage.getItem("k_u") || "{}"); }catch(e){ usrs = {}; }
+  try{ codes = JSON.parse(localStorage.getItem("k_c") || "[]"); }catch(e){ codes = []; }
+  try{ fbUrl = localStorage.getItem("k_fb") || DEF_FB; }catch(e){ fbUrl = DEF_FB; }
+  try{ bgLogo = localStorage.getItem("k_bg") || DEF_LOGO; }catch(e){ bgLogo = DEF_LOGO; }
+  try{ bgLogoImg = localStorage.getItem("k_bg_img") || ""; }catch(e){ bgLogoImg = ""; }
+  try{ var b = JSON.parse(localStorage.getItem("k_bank") || "null"); if(b) bankInfo = b; }catch(e){}
+  if(!Array.isArray(movs)) movs = [];
+  movs = movs.filter(function(m){ return m && m.u && String(m.u).indexOf("blob:") !== 0; });
+}
+
+function saveState(){
+  var persistent = movs.filter(function(m){ return m && m.u && String(m.u).indexOf("blob:") !== 0; });
+  try{ localStorage.setItem("k_s", JSON.stringify(sess)); }catch(e){}
+  try{ localStorage.setItem("k_m", JSON.stringify(persistent)); }catch(e){}
+  try{ localStorage.setItem("k_u", JSON.stringify(usrs)); }catch(e){}
+  try{ localStorage.setItem("k_c", JSON.stringify(codes)); }catch(e){}
+  try{ localStorage.setItem("k_fb", fbUrl); }catch(e){}
+  try{ localStorage.setItem("k_bg", bgLogo); }catch(e){}
+  try{ localStorage.setItem("k_bg_img", bgLogoImg); }catch(e){}
+  try{ localStorage.setItem("k_bank", JSON.stringify(bankInfo)); }catch(e){}
+}
+
+function isAdmin(){ return !!(sess && sess.r === "a"); }
+
+function applyBgLogo(){
+  bgLogo = (bgLogo || DEF_LOGO).trim() || DEF_LOGO;
+  var imgEl = el("bgLogoImg");
+  if(imgEl){
+    if(bgLogoImg){ imgEl.src = bgLogoImg; imgEl.style.display = "block"; }
+    else{ imgEl.removeAttribute("src"); imgEl.style.display = "none"; }
+  }
+  if(el("inBgLogo")) el("inBgLogo").value = bgLogo;
+}
+
+function applyBankInfo(){
+  var acc = (bankInfo && bankInfo.acc) ? String(bankInfo.acc).trim() : "";
+  var holder = (bankInfo && bankInfo.holder) ? String(bankInfo.holder).trim() : "";
+  var note = (bankInfo && bankInfo.note) ? String(bankInfo.note).trim() : "";
+  el("boxUserBankInfo").className = acc ? "bank-card" : "bank-card hide";
+  el("lblBankAccount").textContent = acc ? ("Данс: " + acc + " (Хаан Банк)") : "";
+  el("lblBankHolder").textContent = holder ? ("Хүлээн авагч: " + holder) : "";
+  el("lblBankNote").textContent = note;
+  el("inBankAcc").value = acc;
+  el("inBankName").value = holder;
+  el("inBankNote").value = note;
+}
+
+function renderTop(){
+  if(sess){
+    var uObj = sess.r === "u" ? usrs[(sess.n || "").toLowerCase()] : null;
+    var subTag = (uObj && uObj.months) ? (" [" + uObj.months + " сар]") : "";
+    el("lblUser").textContent = sess.n + subTag;
+    el("bLoginOpen").className = "g hide";
+    el("bLogout").className = "d";
+    el("bToAdmin").className = isAdmin() ? "g" : "g hide";
+  }else{
+    el("lblUser").textContent = "";
+    el("bLoginOpen").className = "g";
+    el("bLogout").className = "d hide";
+    el("bToAdmin").className = "g hide";
+  }
+}
+
+function uiOpenAuth(){ el("msgAuth").textContent = ""; applyBankInfo(); el("boxAuth").className = "box"; }
+function uiCloseAuth(){ el("boxAuth").className = "box hide"; }
+function uiShowHome(){ el("boxAdmin").className = "box hide"; el("bToHome").className = "d hide"; el("boxHome").className = "box"; renderHome(); }
+function uiShowAdmin(){ if(!isAdmin()){ uiOpenAuth(); return; } el("boxHome").className = "box hide"; el("boxAdmin").className = "box"; el("bToHome").className = "d"; renderAdmin(); }
+function uiLogout(){ sess = null; saveState(); renderTop(); uiShowHome(); }
+
+function uiSetCat(cat){
+  curCat = cat || "all";
+  var btns = el("catBar").querySelectorAll(".cat-btn");
+  var cats = ["all", "short", "series", "movie"];
+  for(var i=0;i<btns.length;i++) btns[i].className = "cat-btn " + (cats[i] === curCat ? "g" : "d");
+  renderHome();
+}
+
+function uiReverse(){ movs.reverse(); saveState(); renderHome(); if(isAdmin()) renderAdmin(); }
+function uiMove(idx, dir){
+  var t = idx + dir;
+  if(t < 0 || t >= movs.length) return;
+  var tmp = movs[idx]; movs[idx] = movs[t]; movs[t] = tmp;
+  saveState(); renderHome(); if(isAdmin()) renderAdmin();
+}
+
+function renderHome(){
+  var filtered = [];
+  for(var i=0;i<movs.length;i++){
+    if(curCat === "all" || (movs[i].cat || "short") === curCat) filtered.push({ m: movs[i], idx: i });
+  }
+  if(!filtered.length){ el("listHome").innerHTML = "Кино байхгүй байна."; return; }
+  var h = '<div class="movie-grid">';
+  for(var j=0;j<filtered.length;j++){
+    var item = filtered[j], imgSrc = item.m.thumb || DEF_THUMB;
+    h += '<div class="m-card">';
+    h += '<img class="m-poster" src="' + imgSrc + '" alt="" onerror="this.onerror=null;this.src=\'' + DEF_THUMB + '\'">';
+    h += '<div class="m-body"><div><span class="m-title">#' + (item.idx + 1) + ' ' + item.m.t + '</span><span class="m-meta">' + (CAT_MAP[item.m.cat] || "Богино драма") + ' | ' + (item.m.qual || "1080p") + '</span></div>';
+    h += '<div class="m-actions"><button type="button" class="g sm" onclick="uiPlay(' + item.idx + ')">Үзэх</button><div class="ord-btns">';
+    h += '<button type="button" class="d sm" onclick="uiOpenEdit(' + item.idx + ')">Засах</button>';
+    h += '<button type="button" class="d sm" onclick="uiMove(' + item.idx + ',-1)">↑</button>';
+    h += '<button type="button" class="d sm" onclick="uiMove(' + item.idx + ',1)">↓</button>';
+    h += '</div></div></div></div>';
+  }
+  h += '</div>';
+  el("listHome").innerHTML = h;
+}
+
+function renderAdmin(){
+  el("inFbUrl").value = fbUrl;
+  el("inBgLogo").value = bgLogo;
+  applyBankInfo();
+  var uKeys = Object.keys(usrs), uh = "";
+  for(var u=0;u<uKeys.length;u++) uh += '<div class="row"><span>' + usrs[uKeys[u]].email + '</span><span>' + (usrs[uKeys[u]].months || 0) + ' сар</span></div>';
+  el("listUsers").innerHTML = uh;
+
+  var ch = "";
+  for(var c=0;c<codes.length;c++){
+    var co = codes[c];
+    ch += '<div class="row"><div><strong>' + co.code + '</strong><span class="badge-tag">' + (co.aud === "old" ? "Хуучин" : "Шинэ") + '</span><span class="badge-tag">' + co.months + ' сар</span></div><button type="button" class="d sm" onclick="uiUseCode(' + c + ')">Мессеж</button></div>';
+  }
+  el("listCodes").innerHTML = ch;
+
+  if(!movs.length){ el("listAdmin").innerHTML = "Кино байхгүй байна."; return; }
+  var h = "";
+  for(var i=0;i<movs.length;i++){
+    var imgSrc = movs[i].thumb || DEF_THUMB;
+    h += '<div class="row"><div class="m-left"><img class="thumb" src="' + imgSrc + '" alt="" onerror="this.onerror=null;this.src=\'' + DEF_THUMB + '\'"><div><span class="m-title">#' + (i + 1) + ' ' + movs[i].t + '</span><span class="m-meta">' + (CAT_MAP[movs[i].cat] || "Богино драма") + ' | ' + (movs[i].qual || "1080p") + '</span></div></div>';
+    h += '<div class="ord-btns"><button type="button" class="d sm" onclick="uiStartRowThumb(' + i + ')">Зураг</button><button type="button" class="d sm" onclick="uiMove(' + i + ',-1)">↑</button><button type="button" class="d sm" onclick="uiMove(' + i + ',1)">↓</button><button type="button" class="r sm" onclick="uiDelMovie(' + i + ')">Устгах</button></div></div>';
+  }
+  el("listAdmin").innerHTML = h;
+}
+
+function uiDelMovie(i){ movs.splice(i, 1); saveState(); renderAdmin(); renderHome(); }
+function uiStartRowThumb(i){ rowPickIdx = i; el("inRowThumbPicker").click(); }
+
+function extractYoutubeId(url){
+  var u = String(url || "").trim();
+  if(u.indexOf("youtu.be/") > -1) return u.split("youtu.be/")[1].split("?")[0].split("&")[0];
+  if(u.indexOf("v=") > -1) return u.split("v=")[1].split("&")[0];
+  if(u.indexOf("/embed/") > -1) return u.split("/embed/")[1].split("?")[0];
+  if(u.indexOf("/shorts/") > -1) return u.split("/shorts/")[1].split("?")[0];
+  return "";
+}
+
+function smartDetectTitle(raw){
+  var s = String(raw || "").trim();
+  if(!s) return { title: "", qual: "" };
+  var qual = /4k|2160p/i.test(s) ? "4K" : (/1080p|1080/i.test(s) ? "1080p" : (/720p|720/i.test(s) ? "720p" : ""));
+  if(s.indexOf("http") === 0){
+    try{ var p = decodeURIComponent(s.split("#")[0].split("?")[0]).split("/"); s = p[p.length - 1] || p[p.length - 2] || s; }catch(e){}
+  }
+  s = s.replace(/\.(mp4|m3u8|webm|mkv|avi|mov|flv|ts)$/i, "").replace(/[_]+/g, " ").trim();
+  if(s.length > 26) s = s.slice(0, 26).trim();
+  return { title: s || raw.trim(), qual: qual };
+}
+
+function uiDetect(force, srcField){
+  var u = (el("inUrl").value || "").trim(), t = (el("inTitle").value || "").trim();
+  var src = srcField === "title" ? (t || u) : (u || t);
+  if(!src) return;
+  var r = smartDetectTitle(src);
+  if(r.title && (force || !t || srcField === "url")) el("inTitle").value = r.title;
+  if(r.qual) el("selAddQual").value = r.qual;
+  el("autoBadge").textContent = "Танигдлаа" + (r.qual ? " [" + r.qual + "]" : "");
+}
+
+function captureVideoFrame(videoUrl, idx){
+  if(!videoUrl || !movs[idx] || movs[idx].customThumb) return;
+  var yc = extractYoutubeId(videoUrl);
+  if(yc){
+    movs[idx].thumb = "https://img.youtube.com/vi/" + yc + "/hqdefault.jpg";
+    saveState(); renderHome(); if(isAdmin()) renderAdmin(); return;
+  }
+  var v = document.createElement("video");
+  v.style.cssText = "position:fixed;left:-9999px;top:-9999px;width:2px;height:2px;opacity:0;pointer-events:none;";
+  v.muted = true; v.playsInline = true; v.preload = "metadata"; v.src = videoUrl;
+  document.body.appendChild(v);
+  var done = false;
+  function end(data){
+    if(done) return; done = true;
+    try{ v.pause(); v.removeAttribute("src"); if(v.parentNode) v.parentNode.removeChild(v); }catch(e){}
+    if(data && movs[idx] && !movs[idx].customThumb){ movs[idx].thumb = data; saveState(); renderHome(); if(isAdmin()) renderAdmin(); }
+  }
+  v.onloadedmetadata = function(){ try{ v.currentTime = Math.min(2, Math.max(0.3, (v.duration || 4) * 0.15)); }catch(e){ end(""); } };
+  v.onseeked = function(){
+    try{
+      var c = document.createElement("canvas");
+      c.width = 260; c.height = 146;
+      c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+      end(c.toDataURL("image/jpeg", 0.75));
+    }catch(e){ end(""); }
+  };
+  v.onerror = function(){ end(""); };
+  setTimeout(function(){ end(""); }, 5000);
+}
+
+function readImg(inp, cb){
+  var f = inp && inp.files && inp.files[0]; if(!f){ cb(""); return; }
+  var r = new FileReader();
+  r.onload = function(ev){ cb(ev.target.result || ""); };
+  r.readAsDataURL(f);
+}
+
+function uiPickAddThumb(inp){ readImg(inp, function(d){ pendingThumbData = d; }); }
+function uiPickEditThumb(inp){ readImg(inp, function(d){ quickEditThumbData = d; }); }
+function uiPickRowThumb(inp){ readImg(inp, function(d){ if(d && rowPickIdx >= 0 && movs[rowPickIdx]){ movs[rowPickIdx].thumb = d; movs[rowPickIdx].customThumb = true; saveState(); renderAdmin(); renderHome(); } inp.value = ""; }); }
+
+function uiHandleFiles(inp){
+  var files = inp && inp.files; if(!files || !files.length) return;
+  var cat = el("selAddCat").value || "short", defQ = el("selAddQual").value || "1080p";
+  for(var i=0;i<files.length;i++){
+    var f = files[i], objUrl = URL.createObjectURL(f), det = smartDetectTitle(f.name), q = det.qual || defQ, qm = {};
+    qm[q] = objUrl;
+    movs.unshift({ t: det.title || f.name, u: objUrl, cat: cat, qual: q, qUrls: qm, thumb: DEF_THUMB, local: true });
+    captureVideoFrame(objUrl, 0);
+  }
+  inp.value = ""; saveState(); renderAdmin(); renderHome();
+}
+
+function uiAddMovie(){
+  uiDetect(false, "url");
+  var t = (el("inTitle").value || "").trim(), u = (el("inUrl").value || "").trim();
+  if(!t || !u){ el("msgAdmin").textContent = "Нэр болон холбоос оруулна уу."; return; }
+  var thumb = DEF_THUMB, custom = false;
+  if(pendingThumbData){ thumb = pendingThumbData; custom = true; }
+  else if(el("inThumbUrl").value.trim()){ thumb = el("inThumbUrl").value.trim(); custom = true; }
+  var qm = {};
+  if(el("inQ720").value.trim()) qm["720p"] = el("inQ720").value.trim();
+  if(el("inQ1080").value.trim()) qm["1080p"] = el("inQ1080").value.trim();
+  if(el("inQ4K").value.trim()) qm["4K"] = el("inQ4K").value.trim();
+  movs.unshift({ t: t, u: u, cat: el("selAddCat").value || "short", qual: el("selAddQual").value || "1080p", qUrls: qm, thumb: thumb, customThumb: custom });
+  saveState(); renderAdmin(); renderHome();
+  if(!custom) captureVideoFrame(u, 0);
+  el("inTitle").value = ""; el("inUrl").value = ""; el("inThumbUrl").value = ""; el("inThumbFile").value = ""; pendingThumbData = "";
+  el("msgAdmin").textContent = "Кино нэмэгдлээ.";
+}
+
+function uiRegrabThumbs(){ for(var i=0;i<movs.length;i++) captureVideoFrame(movs[i].u, i); }
+
+function uiAddBulk50(){
+  var raw = (el("txtBulkUrls").value || "").trim(); if(!raw) return;
+  var lines = raw.split(/\r?\n/), cat = el("selAddCat").value || "short", defQ = el("selAddQual").value || "1080p", added = 0;
+  for(var i=0;i<lines.length && added<50;i++){
+    var u = lines[i].trim(); if(!u) continue;
+    var det = smartDetectTitle(u), q = det.qual || defQ, qm = {}; qm[q] = u;
+    movs.push({ t: det.title || ("Кино #" + (i+1)), u: u, cat: cat, qual: q, qUrls: qm, thumb: DEF_THUMB, customThumb: false });
+    captureVideoFrame(u, movs.length - 1); added++;
+  }
+  saveState(); renderAdmin(); renderHome(); el("msgBulk50").textContent = "+" + added + " кино нэмэгдлээ.";
+}
+
+function uiOpenEdit(idx){
+  var m = movs[idx]; if(!m) return;
+  quickEditIdx = idx; quickEditThumbData = "";
+  var qm = m.qUrls || {};
+  el("inEditTitle").value = m.t || "";
+  el("inEditThumbUrl").value = (m.thumb && String(m.thumb).indexOf("data:image/") !== 0) ? m.thumb : "";
+  el("inEditQ720").value = qm["720p"] || "";
+  el("inEditQ1080").value = qm["1080p"] || "";
+  el("inEditQ4K").value = qm["4K"] || "";
+  el("boxQuickEdit").className = "edit-box";
+}
+
+function uiSaveQuickEdit(){
+  if(quickEditIdx < 0 || !movs[quickEditIdx]) return;
+  var m = movs[quickEditIdx], t = (el("inEditTitle").value || "").trim(), tu = (el("inEditThumbUrl").value || "").trim();
+  if(t) m.t = t;
+  if(quickEditThumbData){ m.thumb = quickEditThumbData; m.customThumb = true; }
+  else if(tu){ m.thumb = tu; m.customThumb = true; }
+  var qm = {};
+  if(el("inEditQ720").value.trim()) qm["720p"] = el("inEditQ720").value.trim();
+  if(el("inEditQ1080").value.trim()) qm["1080p"] = el("inEditQ1080").value.trim();
+  if(el("inEditQ4K").value.trim()) qm["4K"] = el("inEditQ4K").value.trim();
+  m.qUrls = qm;
+  saveState(); el("boxQuickEdit").className = "edit-box hide"; quickEditIdx = -1; renderHome(); if(isAdmin()) renderAdmin();
+}
+function uiCancelQuickEdit(){ el("boxQuickEdit").className = "edit-box hide"; quickEditIdx = -1; }
+
+function uiPlay(idx, forceQ){
+  var m = movs[idx]; if(!m) return;
+  activePlayIdx = idx; activePlayQual = forceQ || m.qual || "1080p";
+  el("playName").textContent = m.t + " (" + activePlayQual + ")";
+  el("boxPlay").className = "box";
+  var qs = ["720p", "1080p", "4K"], qh = "";
+  for(var i=0;i<qs.length;i++) qh += '<button type="button" class="sm ' + (qs[i] === activePlayQual ? "g" : "d") + '" onclick="uiPlay(' + idx + ',\'' + qs[i] + '\')">' + qs[i] + '</button>';
+  el("qualBar").innerHTML = qh;
+  var u = (m.qUrls && m.qUrls[activePlayQual]) ? m.qUrls[activePlayQual] : m.u;
+  var yc = extractYoutubeId(u);
+  var inner = '<div class="player-wrap"><div class="player-logo">' + bgLogo + ' • ' + activePlayQual + '</div>';
+  if(yc) inner += '<iframe src="https://www.youtube.com/embed/' + yc + '?autoplay=1" style="width:100%;height:340px;border:0" allowfullscreen></iframe>';
+  else if(u.toLowerCase().indexOf("facebook.com") > -1 || u.toLowerCase().indexOf("fb.watch") > -1) inner += '<iframe src="https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(u) + '&show_text=false&autoplay=true" style="width:100%;height:360px;border:0" allowfullscreen></iframe>';
+  else inner += '<video src="' + u + '" controls autoplay style="width:100%;max-height:440px;display:block"></video>';
+  inner += '</div>';
+  el("playFrame").innerHTML = inner;
+}
+function uiClosePlay(){ el("playFrame").innerHTML = ""; el("boxPlay").className = "box hide"; }
+
+function uiChangeBgText(v){ bgLogo = v; applyBgLogo(); saveState(); }
+function uiChangeBgImgUrl(v){ bgLogoImg = (v || "").trim(); applyBgLogo(); saveState(); }
+function uiChangeBgImgFile(inp){ readImg(inp, function(d){ if(d){ bgLogoImg = d; applyBgLogo(); saveState(); } }); }
+function uiClearBgImg(){ bgLogoImg = ""; el("inBgLogoImgUrl").value = ""; applyBgLogo(); saveState(); }
+
+function uiSaveBank(){
+  var acc = (el("inBankAcc").value || "").trim(); if(!acc) return;
+  bankInfo = { acc: acc, holder: (el("inBankName").value || "").trim(), note: (el("inBankNote").value || "").trim() };
+  applyBankInfo(); saveState(); el("msgBank").textContent = "Хаан Банкны данс хадгалагдлаа.";
+}
+function uiClearBank(){ bankInfo = { acc: "", holder: "", note: "" }; applyBankInfo(); saveState(); }
+function uiCopyBank(){ if(bankInfo.acc && navigator.clipboard){ navigator.clipboard.writeText(bankInfo.acc); el("msgBankCopy").textContent = "Хуулагдлаа."; } }
+
+function uiGenCode(){
+  var aud = el("selCodeAudience").value || "new", mo = Number(el("selCodeMonths").value || 1), tgt = (el("inCodeTarget").value || "").trim();
+  var c = (aud === "old" ? "TG-OLD-" : "TG-NEW-") + Math.floor(1000 + Math.random() * 9000);
+  codes.unshift({ code: c, aud: aud, months: mo, target: tgt, used: false });
+  saveState(); renderAdmin(); uiUseCode(0);
+}
+function uiUseCode(i){ var c = codes[i]; if(!c) return; el("lblGenCode").textContent = c.code; el("txtShareMsg").value = bgLogo + " — Эрхийн код: " + c.code + " (" + c.months + " сар) " + window.location.href; }
+function uiCopyCode(){ var t = el("txtShareMsg").value; if(t && navigator.clipboard){ navigator.clipboard.writeText(t); el("msgCode").textContent = "Хуулагдлаа."; } }
+
+function uiAuth(isReg){
+  var u = (el("inUser").value || "").trim(), p = el("inPass").value || "", promo = (el("inPromo").value || "").trim().toUpperCase();
+  el("msgAuth").textContent = "";
+  if(u.toLowerCase() === AU.toLowerCase()){
+    if(p !== AP){ el("msgAuth").textContent = "Нууц үг буруу."; return; }
+    sess = { r: "a", n: AU }; saveState(); renderTop(); uiCloseAuth(); uiShowAdmin(); return;
+  }
+  if(!u || !p){ el("msgAuth").textContent = "Нэр болон нууц үг оруулна уу."; return; }
+  var k = u.toLowerCase(), addMo = 0;
+  if(promo){
+    var found = null;
+    for(var i=0;i<codes.length;i++) if(codes[i].code === promo && !codes[i].used){ found = codes[i]; break; }
+    if(!found){ el("msgAuth").textContent = "Эрхийн код буруу эсвэл ашиглагдсан байна."; return; }
+    found.used = true; addMo = Number(found.months || 1);
+  }
+  if(isReg){
+    if(usrs[k]){ el("msgAuth").textContent = "Бүртгэлтэй хэрэглэгч байна."; return; }
+    usrs[k] = { email: u, p: p, months: addMo }; sess = { r: "u", n: u };
+  }else{
+    if(!usrs[k] || usrs[k].p !== p){ el("msgAuth").textContent = "Нэр эсвэл нууц үг буруу."; return; }
+    usrs[k].months = Number(usrs[k].months || 0) + addMo; sess = { r: "u", n: u };
+  }
+  saveState(); renderTop(); el("inPromo").value = ""; uiCloseAuth(); uiShowHome();
+}
+
+function uiGrant(){
+  var em = (el("inSubEmail").value || "").trim(), mo = Number(el("selSubMonths").value || 1); if(!em) return;
+  var k = em.toLowerCase(); usrs[k] = { email: em, p: (usrs[k] && usrs[k].p) || "123456", months: mo };
+  saveState(); renderAdmin(); renderTop(); el("msgSub").textContent = "Эрх олгогдлоо.";
+}
+
+function uiPushFb(){
+  fbUrl = (el("inFbUrl").value || DEF_FB).trim(); saveState();
+  var onlineOnly = movs.filter(function(m){ return m && m.u && String(m.u).indexOf("blob:") !== 0; });
+  el("msgFb").textContent = "Хадгалж байна...";
+  fetch(fbUrl, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ movies: onlineOnly, codes: codes, users: usrs, bank: bankInfo }) })
+    .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); el("msgFb").textContent = "Хадгалагдлаа."; })
+    .catch(function(e){ el("msgFb").textContent = e.message; });
+}
+
+function uiPullFb(){
+  var u = (el("inFbUrl").value || fbUrl || DEF_FB).trim();
+  fetch(u).then(function(r){ return r.json(); }).then(function(d){
+    if(d && Array.isArray(d.movies)) movs = d.movies;
+    if(d && Array.isArray(d.codes)) codes = d.codes;
+    if(d && d.users) usrs = d.users;
+    if(d && d.bank){ bankInfo = d.bank; applyBankInfo(); }
+    saveState(); renderHome(); if(isAdmin()) renderAdmin(); el("msgFb").textContent = "Татагдлаа.";
+  }).catch(function(e){ el("msgFb").textContent = e.message; });
+}
+
+loadState(); applyBgLogo(); applyBankInfo(); renderTop(); renderHome();
+</script>
+</body>
+</html>
