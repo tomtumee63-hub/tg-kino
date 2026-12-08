@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TG КИНО СУВАГ</title>
+<style>
+body{margin:0;background:#0b0b0f;color:#f3f4f6;font-family:sans-serif;padding:14px}
+.box{background:#151520;border:1px solid #2b2b3d;border-radius:10px;padding:14px;margin-top:12px}
+.hide{display:none!important}
+button,input,select{font-family:inherit;box-sizing:border-box}
+button{padding:9px 13px;border-radius:8px;border:0;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+.g{background:#f5b700;color:#000}
+.d{background:#222230;color:#fff;border:1px solid #353548}
+.r{background:#7f1d1d;color:#fecaca}
+.sm{padding:6px 10px;font-size:12px;margin:0}
+input,select{display:block;width:100%;padding:10px;margin:6px 0 12px;border-radius:8px;border:1px solid #38384d;background:#0c0c12;color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #252536;padding:10px 0;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.card{background:#101018;border:1px solid #2e2e42;border-radius:10px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.poster{width:100%;height:130px;object-fit:cover;border-radius:6px;background:#09090d}
+#err{background:#7f1d1d;color:#fecaca;padding:10px;border-radius:8px;margin-bottom:10px;display:none;font-size:12px}
+</style>
+</head>
+<body>
+
+<div id="err"></div>
+
+<div class="box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:0">
+  <strong>TG КИНО СУВАГ</strong>
+  <div>
+    <span id="lblUser" style="color:#f5b700;margin-right:8px"></span>
+    <button type="button" class="g" id="bLogin" onclick="openAuth()">Нэвтрэх / Код</button>
+    <button type="button" class="d hide" id="bLogout" onclick="logout()">Гарах</button>
+    <button type="button" class="g hide" id="bAdmin" onclick="showAdmin()">Админ</button>
+    <button type="button" class="d hide" id="bHome" onclick="showHome()">Нүүр</button>
+  </div>
+</div>
+
+<div class="box hide" id="boxAuth">
+  <h3 style="margin-top:0">Нэвтрэх</h3>
+  <input type="text" id="inUser" placeholder="Хэрэглэгчийн нэр эсвэл имэйл">
+  <input type="password" id="inPass" placeholder="Нууц үг">
+  <input type="text" id="inCode" placeholder="Эрхийн код (байвал)">
+  <button type="button" class="g" onclick="auth(false)">Нэвтрэх</button>
+  <button type="button" class="g" onclick="auth(true)">Бүртгүүлэх</button>
+  <button type="button" class="d" onclick="closeAuth()">Хаах</button>
+  <div id="msgAuth" style="color:#fca5a5;margin-top:8px"></div>
+</div>
+
+<div class="box" id="boxHome">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px" id="catBar">
+    <div>
+      <button type="button" class="g sm cat" onclick="setCat('all')">Бүгд</button>
+      <button type="button" class="d sm cat" onclick="setCat('short')">Богино драма</button>
+      <button type="button" class="d sm cat" onclick="setCat('series')">Цуврал</button>
+      <button type="button" class="d sm cat" onclick="setCat('movie')">Бүтэн кино</button>
+    </div>
+    <button type="button" class="d sm" onclick="reverseList()">Урвуулах</button>
+  </div>
+  <div id="homeList"></div>
+</div>
+
+<div class="box hide" id="boxAdmin">
+  <h3 style="margin-top:0;color:#f5b700">Админ хэсэг</h3>
+  <select id="selCat">
+    <option value="short">Богино драма</option>
+    <option value="series">Цуврал</option>
+    <option value="movie">Бүтэн кино</option>
+  </select>
+  <input type="text" id="inTitle" placeholder="Киноны нэр">
+  <input type="text" id="inUrl" placeholder="Видео холбоос (YouTube / Facebook / MP4)">
+  <input type="text" id="inThumb" placeholder="Зургийн холбоос (заавал биш)">
+  <button type="button" class="g" onclick="addMovie()">+ Кино нэмэх</button>
+  <div id="msgAdmin" style="color:#6ee7b7;margin-top:8px"></div>
+  <div id="adminList" style="margin-top:12px"></div>
+</div>
+
+<div class="box hide" id="boxPlay">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <strong id="playTitle"></strong>
+    <button type="button" class="d sm" onclick="closePlay()">Хаах</button>
+  </div>
+  <div id="playBox" style="margin-top:10px"></div>
+</div>
+
+<script>
+window.onerror = function(m, u, l){
+  var e = document.getElementById("err");
+  if(e){ e.style.display = "block"; e.textContent = "Алдаа: " + m + " (мөр " + l + ")"; }
+};
+
+var AU = "Chuluut77", AP = "Megan0918$";
+var CATS = { short: "Богино драма", series: "Цуврал", movie: "Бүтэн кино" };
+var sess = null, movs = [], usrs = {}, codes = [], curCat = "all";
+
+function g(id){ return document.getElementById(id); }
+function isAdm(){ return !!(sess && sess.r === "a"); }
+
+function save(){
+  try{
+    localStorage.setItem("tg_s", JSON.stringify(sess));
+    localStorage.setItem("tg_m", JSON.stringify(movs));
+    localStorage.setItem("tg_u", JSON.stringify(usrs));
+    localStorage.setItem("tg_c", JSON.stringify(codes));
+  }catch(e){}
+}
+
+function load(){
+  try{
+    sess = JSON.parse(localStorage.getItem("tg_s") || "null");
+    movs = JSON.parse(localStorage.getItem("tg_m") || "[]");
+    usrs = JSON.parse(localStorage.getItem("tg_u") || "{}");
+    codes = JSON.parse(localStorage.getItem("tg_c") || "[]");
+  }catch(e){}
+  if(!Array.isArray(movs)) movs = [];
+  if(!usrs || typeof usrs !== "object") usrs = {};
+  if(!Array.isArray(codes)) codes = [];
+}
+
+function renderTop(){
+  if(sess){
+    g("lblUser").textContent = sess.n;
+    g("bLogin").className = "g hide";
+    g("bLogout").className = "d";
+    g("bAdmin").className = isAdm() ? "g" : "g hide";
+  }else{
+    g("lblUser").textContent = "";
+    g("bLogin").className = "g";
+    g("bLogout").className = "d hide";
+    g("bAdmin").className = "g hide";
+  }
+}
+
+function openAuth(){ g("msgAuth").textContent = ""; g("boxAuth").className = "box"; }
+function closeAuth(){ g("boxAuth").className = "box hide"; }
+function showHome(){ g("boxAdmin").className = "box hide"; g("bHome").className = "d hide"; g("boxHome").className = "box"; renderHome(); }
+function showAdmin(){ if(!isAdm()){ openAuth(); return; } g("boxHome").className = "box hide"; g("boxAdmin").className = "box"; g("bHome").className = "d"; renderAdmin(); }
+function logout(){ sess = null; save(); renderTop(); showHome(); }
+
+function auth(reg){
+  var u = (g("inUser").value || "").trim(), p = g("inPass").value || "";
+  g("msgAuth").textContent = "";
+  if(u.toLowerCase() === AU.toLowerCase()){
+    if(p !== AP){ g("msgAuth").textContent = "Нууц үг буруу байна."; return; }
+    sess = { r: "a", n: AU }; save(); renderTop(); closeAuth(); showAdmin(); return;
+  }
+  if(!u || !p){ g("msgAuth").textContent = "Нэр болон нууц үг оруулна уу."; return; }
+  var k = u.toLowerCase();
+  if(reg){
+    if(usrs[k]){ g("msgAuth").textContent = "Бүртгэлтэй хэрэглэгч байна."; return; }
+    usrs[k] = { u: u, p: p }; sess = { r: "u", n: u };
+  }else{
+    if(!usrs[k] || usrs[k].p !== p){ g("msgAuth").textContent = "Нэр эсвэл нууц үг буруу."; return; }
+    sess = { r: "u", n: u };
+  }
+  save(); renderTop(); closeAuth(); showHome();
+}
+
+function setCat(c){
+  curCat = c || "all";
+  var arr = ["all","short","series","movie"], btns = g("catBar").querySelectorAll(".cat");
+  for(var i=0;i<btns.length;i++) btns[i].className = "sm cat " + (arr[i] === curCat ? "g" : "d");
+  renderHome();
+}
+
+function reverseList(){ movs.reverse(); save(); renderHome(); if(isAdm()) renderAdmin(); }
+
+function addMovie(){
+  var t = (g("inTitle").value || "").trim(), u = (g("inUrl").value || "").trim(), th = (g("inThumb").value || "").trim();
+  if(!t || !u){ g("msgAdmin").textContent = "Киноны нэр болон холбоос оруулна уу."; return; }
+  movs.unshift({ t: t, u: u, th: th, cat: g("selCat").value || "short" });
+  save(); g("inTitle").value = ""; g("inUrl").value = ""; g("inThumb").value = "";
+  g("msgAdmin").textContent = "Нэмэгдлээ."; renderAdmin(); renderHome();
+}
+
+function delMovie(i){ movs.splice(i, 1); save(); renderAdmin(); renderHome(); }
+
+function ytId(u){
+  u = String(u || "");
+  if(u.indexOf("youtu.be/") > -1) return u.split("youtu.be/")[1].split("?")[0].split("&")[0];
+  if(u.indexOf("v=") > -1) return u.split("v=")[1].split("&")[0];
+  if(u.indexOf("/shorts/") > -1) return u.split("/shorts/")[1].split("?")[0];
+  return "";
+}
+
+function playMovie(i){
+  var m = movs[i]; if(!m) return;
+  g("playTitle").textContent = m.t;
+  g("boxPlay").className = "box";
+  var y = ytId(m.u), h = "";
+  if(y) h = '<iframe src="https://www.youtube.com/embed/' + y + '?autoplay=1" style="width:100%;height:340px;border:0;border-radius:8px" allowfullscreen></iframe>';
+  else if(m.u.toLowerCase().indexOf("facebook.com") > -1 || m.u.toLowerCase().indexOf("fb.watch") > -1) h = '<iframe src="https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(m.u) + '&show_text=false&autoplay=true" style="width:100%;height:360px;border:0;border-radius:8px" allowfullscreen></iframe>';
+  else h = '<video src="' + m.u + '" controls autoplay playsinline style="width:100%;max-height:420px;border-radius:8px;background:#000"></video>';
+  g("playBox").innerHTML = h;
+  try{ g("boxPlay").scrollIntoView({ behavior: "smooth", block: "nearest" }); }catch(e){}
+}
+
+function closePlay(){ g("playBox").innerHTML = ""; g("boxPlay").className = "box hide"; }
+
+function renderHome(){
+  var list = [];
+  for(var i=0;i<movs.length;i++) if(curCat === "all" || movs[i].cat === curCat) list.push({ m: movs[i], i: i });
+  if(!list.length){ g("homeList").innerHTML = "Кино байхгүй байна."; return; }
+  var h = '<div class="grid">';
+  for(var j=0;j<list.length;j++){
+    var it = list[j], th = it.m.th || (ytId(it.m.u) ? ("https://img.youtube.com/vi/" + ytId(it.m.u) + "/hqdefault.jpg") : "");
+    h += '<div class="card"><div>' + (th ? '<img class="poster" src="' + th + '" alt="" onerror="this.style.display=\'none\'">' : '') + '<div style="font-weight:700;margin-top:6px">' + it.m.t + '</div><div style="font-size:12px;color:#f5b700">' + (CATS[it.m.cat] || "Богино драма") + '</div></div><button type="button" class="g sm" onclick="playMovie(' + it.i + ')">Үзэх</button></div>';
+  }
+  g("homeList").innerHTML = h + '</div>';
+}
+
+function renderAdmin(){
+  if(!movs.length){ g("adminList").innerHTML = "Кино байхгүй байна."; return; }
+  var h = "";
+  for(var i=0;i<movs.length;i++) h += '<div class="row"><span><strong>#' + (i+1) + '</strong> ' + movs[i].t + ' (' + (CATS[movs[i].cat] || "") + ')</span><button type="button" class="r sm" onclick="delMovie(' + i + ')">Устгах</button></div>';
+  g("adminList").innerHTML = h;
+}
+
+load(); renderTop(); renderHome();
+</script>
+</body>
+</html>
