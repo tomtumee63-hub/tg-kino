@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TG KINO</title>
+<style>
+body{margin:0;background:#0b0b0f;color:#f3f4f6;font-family:sans-serif;padding:14px}
+button,input,select{font-family:inherit;box-sizing:border-box}
+button{padding:10px 14px;border-radius:8px;border:0;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+.g{background:#f5b700;color:#000}
+.d{background:#222230;color:#fff;border:1px solid #353548}
+.r{background:#7f1d1d;color:#fecaca}
+.hide{display:none}
+.box{background:#151520;border:1px solid #2b2b3d;border-radius:10px;padding:14px;margin-top:12px}
+input,select{display:block;width:100%;padding:10px;margin:6px 0 12px;border-radius:8px;border:1px solid #38384d;background:#0c0c12;color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #252536;padding:8px 0}
+</style>
+</head>
+<body>
+
+<div class="box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:0">
+  <strong>TG KINO SUVAG</strong>
+  <div>
+    <span id="lblUser" style="color:#f5b700;margin-right:8px"></span>
+    <button type="button" class="g" id="bLoginOpen">Nevtrekh</button>
+    <button type="button" class="d hide" id="bLogout">Garakh</button>
+    <button type="button" class="g hide" id="bToAdmin">Admin</button>
+    <button type="button" class="d hide" id="bToHome">Nuur</button>
+  </div>
+</div>
+
+<div class="box hide" id="boxAuth">
+  <h3 style="margin-top:0">Nevtrekh / Burtguulekh</h3>
+  <label>Ner esvel email</label>
+  <input type="text" id="inUser">
+  <label>Nuuts ug</label>
+  <input type="password" id="inPass">
+  <button type="button" class="g" id="bDoLogin">Nevtrekh</button>
+  <button type="button" class="g" id="bDoReg">Burtguulekh</button>
+  <button type="button" class="d" id="bCloseAuth">Khaakh</button>
+  <div id="msgAuth" style="color:#fca5a5;margin-top:8px"></div>
+</div>
+
+<div class="box" id="boxHome">
+  <h3 style="margin-top:0">Kinonuud</h3>
+  <div id="listHome"></div>
+</div>
+
+<div class="box hide" id="boxAdmin">
+  <h3 style="margin-top:0;color:#f5b700">Admin</h3>
+  <label>Kinonii ner</label>
+  <input type="text" id="inTitle">
+  <label>Holboos (URL)</label>
+  <input type="text" id="inUrl">
+  <button type="button" class="g" id="bAdd">+ Kino nemekh</button>
+  <div id="msgAdmin" style="color:#6ee7b7;margin-top:8px"></div>
+  <h4>Burtgeltei kinonuud</h4>
+  <div id="listAdmin"></div>
+</div>
+
+<div class="box hide" id="boxPlay">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <strong id="playName"></strong>
+    <button type="button" class="d" id="bClosePlay">Khaakh</button>
+  </div>
+  <div id="playFrame" style="margin-top:10px"></div>
+</div>
+
+<script>
+var AU = "Chuluut77";
+var AP = "Megan0918$";
+var sess = null;
+var movs = [];
+var usrs = {};
+
+function e(id){ return document.getElementById(id); }
+
+function ld(){
+  try{ sess = JSON.parse(localStorage.getItem("k_s") || "null"); }catch(x){ sess = null; }
+  try{ movs = JSON.parse(localStorage.getItem("k_m") || "[]"); }catch(x){ movs = []; }
+  try{ usrs = JSON.parse(localStorage.getItem("k_u") || "{}"); }catch(x){ usrs = {}; }
+  if(!Array.isArray(movs)) movs = [];
+  if(!usrs) usrs = {};
+}
+
+function sv(){
+  try{ localStorage.setItem("k_s", JSON.stringify(sess)); }catch(x){}
+  try{ localStorage.setItem("k_m", JSON.stringify(movs)); }catch(x){}
+  try{ localStorage.setItem("k_u", JSON.stringify(usrs)); }catch(x){}
+}
+
+function isA(){ return !!(sess && sess.r === "a"); }
+
+function topBar(){
+  if(sess){
+    e("lblUser").innerText = sess.n;
+    e("bLoginOpen").className = "g hide";
+    e("bLogout").className = "d";
+    e("bToAdmin").className = isA() ? "g" : "g hide";
+  }else{
+    e("lblUser").innerText = "";
+    e("bLoginOpen").className = "g";
+    e("bLogout").className = "d hide";
+    e("bToAdmin").className = "g hide";
+  }
+}
+
+function drawHome(){
+  if(!movs.length){
+    e("listHome").innerHTML = "Kino baikhgui baina.";
+    return;
+  }
+  var h = "";
+  for(var i=0;i<movs.length;i++){
+    h += '<div class="row">';
+    h += '<span>' + movs[i].t + '</span>';
+    h += '<button type="button" class="g" onclick="openV(' + i + ')">Uzeh</button>';
+    h += '</div>';
+  }
+  e("listHome").innerHTML = h;
+}
+
+function drawAdmin(){
+  if(!movs.length){
+    e("listAdmin").innerHTML = "Kino baikhgui baina.";
+    return;
+  }
+  var h = "";
+  for(var i=0;i<movs.length;i++){
+    h += '<div class="row">';
+    h += '<span>' + movs[i].t + '</span>';
+    h += '<button type="button" class="r" onclick="delV(' + i + ')">Ustgakh</button>';
+    h += '</div>';
+  }
+  e("listAdmin").innerHTML = h;
+}
+
+function openV(idx){
+  var m = movs[idx];
+  if(!m) return;
+  e("playName").innerText = m.t;
+  e("boxPlay").className = "box";
+  var u = m.u || "";
+  var y = "";
+  if(u.indexOf("youtu.be/") > -1) y = u.split("youtu.be/")[1].split("?")[0];
+  else if(u.indexOf("v=") > -1) y = u.split("v=")[1].split("&")[0];
+  if(y){
+    e("playFrame").innerHTML = '<iframe src="https://www.youtube.com/embed/' + y + '?autoplay=1" style="width:100%;height:280px;border:0" allowfullscreen></iframe>';
+  }else{
+    e("playFrame").innerHTML = '<video src="' + u + '" controls autoplay style="width:100%;max-height:320px"></video>';
+  }
+}
+
+function delV(idx){
+  movs.splice(idx, 1);
+  sv();
+  drawAdmin();
+  drawHome();
+}
+
+function goHome(){
+  e("boxAdmin").className = "box hide";
+  e("bToHome").className = "d hide";
+  e("boxHome").className = "box";
+  drawHome();
+}
+
+function goAdmin(){
+  if(!isA()){
+    e("boxAuth").className = "box";
+    return;
+  }
+  e("boxHome").className = "box hide";
+  e("boxAdmin").className = "box";
+  e("bToHome").className = "d";
+  drawAdmin();
+}
+
+e("bLoginOpen").onclick = function(){ e("msgAuth").innerText = ""; e("boxAuth").className = "box"; };
+e("bCloseAuth").onclick = function(){ e("boxAuth").className = "box hide"; };
+e("bToAdmin").onclick = goAdmin;
+e("bToHome").onclick = goHome;
+e("bClosePlay").onclick = function(){ e("playFrame").innerHTML = ""; e("boxPlay").className = "box hide"; };
+
+e("bLogout").onclick = function(){
+  sess = null;
+  sv();
+  topBar();
+  goHome();
+};
+
+function authAct(isReg){
+  var u = (e("inUser").value || "").trim();
+  var p = e("inPass").value || "";
+  e("msgAuth").innerText = "";
+  if(!u || !p){ e("msgAuth").innerText = "Medeelel dutuu baina."; return; }
+  if(u.toLowerCase() === AU.toLowerCase()){
+    if(p !== AP){ e("msgAuth").innerText = "Admin nuuts ug buruu."; return; }
+    sess = { r: "a", n: AU };
+    sv();
+    topBar();
+    e("boxAuth").className = "box hide";
+    goAdmin();
+    return;
+  }
+  var k = u.toLowerCase();
+  if(isReg){
+    if(usrs[k]){ e("msgAuth").innerText = "Burtgeltei baina."; return; }
+    usrs[k] = { p: p };
+    sess = { r: "u", n: u };
+    sv();
+    topBar();
+    e("boxAuth").className = "box hide";
+    goHome();
+  }else{
+    if(!usrs[k] || usrs[k].p !== p){ e("msgAuth").innerText = "Burtgel esvel nuuts ug buruu."; return; }
+    sess = { r: "u", n: u };
+    sv();
+    topBar();
+    e("boxAuth").className = "box hide";
+    goHome();
+  }
+}
+
+e("bDoLogin").onclick = function(){ authAct(false); };
+e("bDoReg").onclick = function(){ authAct(true); };
+
+e("bAdd").onclick = function(){
+  var t = (e("inTitle").value || "").trim();
+  var u = (e("inUrl").value || "").trim();
+  if(!t || !u){ e("msgAdmin").innerText = "Ner bolon holboos bichne uu."; return; }
+  movs.unshift({ t: t, u: u });
+  sv();
+  e("inTitle").value = "";
+  e("inUrl").value = "";
+  e("msgAdmin").innerText = "Nemegdlee.";
+  drawAdmin();
+  drawHome();
+};
+
+ld();
+topBar();
+drawHome();
+</script>
+
+</body>
+</html>
