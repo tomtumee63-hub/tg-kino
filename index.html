@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TG КИНО СУВАГ</title>
+<style>
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:clip}
+body{background:#0b0b0f;color:#f3f4f6;font-family:sans-serif;padding:14px;padding-bottom:80px;position:relative}
+#bgLogoImg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-10deg);max-width:78vw;max-height:58vh;object-fit:contain;opacity:0.09;pointer-events:none;z-index:0;display:none}
+.top,.box{position:relative;z-index:1;max-width:100%;box-sizing:border-box}
+button,input,select,textarea{font-family:inherit;box-sizing:border-box;max-width:100%}
+button{padding:10px 14px;border-radius:8px;border:0;font-weight:700;cursor:pointer;margin:4px 4px 4px 0;-webkit-tap-highlight-color:transparent}
+.g{background:#f5b700;color:#000}
+.d{background:#222230;color:#fff;border:1px solid #353548}
+.r{background:#7f1d1d;color:#fecaca}
+.sm{padding:6px 10px;font-size:12px;margin:0}
+.hide{display:none!important}
+.box{background:rgba(21,21,32,0.95);border:1px solid #2b2b3d;border-radius:10px;padding:14px;margin-top:12px}
+input,select,textarea{display:block;width:100%;padding:10px;margin:6px 0 12px;border-radius:8px;border:1px solid #38384d;background:#0c0c12;color:#fff}
+textarea{min-height:84px;resize:vertical}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #252536;padding:10px 0;flex-wrap:wrap}
+.m-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.thumb{width:68px;height:46px;object-fit:cover;border-radius:6px;background:#09090d;border:1px solid #2b2b3d;flex-shrink:0}
+.m-title{word-break:break-word;overflow-wrap:anywhere;font-size:14px;display:block;font-weight:700}
+.m-meta{font-size:11px;color:#f5b700;margin-top:3px;display:block}
+.hint{font-size:12px;color:#a1a1aa;margin-top:-6px;margin-bottom:10px}
+.dropzone{border:2px dashed #f5b700;background:#101018;border-radius:10px;padding:18px;text-align:center;cursor:pointer;margin:8px 0 12px}
+.player-wrap{position:relative;background:#07070b;border-radius:10px;padding:8px;border:1px solid #2b2b3d;overflow:hidden;max-width:100%}
+.player-logo{position:absolute;top:14px;right:14px;background:rgba(11,11,15,0.72);color:#f5b700;border:1px solid rgba(245,183,0,0.45);padding:4px 10px;border-radius:6px;font-size:11px;font-weight:800;pointer-events:none;z-index:2}
+.qual-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.cat-bar{margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.cat-group{display:flex;flex-wrap:wrap;gap:6px}
+.cat-btn{padding:7px 12px;font-size:12px;border-radius:20px;margin:0}
+.movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr));gap:14px}
+.m-card{background:#101018;border:1px solid #2e2e42;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.m-poster{width:100%;height:140px;object-fit:cover;background:#09090d;display:block}
+.m-body{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-between;min-width:0}
+.m-actions{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.ord-btns{display:flex;gap:4px}
+.code-box{background:#0c0c12;border:1px solid #353548;border-radius:8px;padding:10px;margin-top:8px}
+.badge-tag{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:700;background:#222230;color:#f5b700;margin-left:6px}
+.edit-box{background:#12121d;border:1px solid #f5b700;border-radius:10px;padding:12px;margin-bottom:12px}
+.bank-card{background:#101019;border:1px solid rgba(245,183,0,0.45);border-radius:10px;padding:12px;margin-top:10px}
+#errBanner{background:#7f1d1d;color:#fecaca;padding:10px;border-radius:8px;margin-bottom:10px;font-size:12px;display:none}
+</style>
+<script>
+window.onerror = function(msg, url, line){
+  var b = document.getElementById("errBanner");
+  if(b){ b.style.display = "block"; b.textContent = "Алдаа: " + msg + " (мөр " + line + ")"; }
+};
+function g(id){ return document.getElementById(id); }
+
+var AU = "Chuluut77", AP = "Megan0918$";
+var DEF_FB = "https://tg-kino-suvag-default-rtdb.firebaseio.com/tgkino.json";
+var DEF_LOGO = "TG КИНО СУВАГ", DEF_THUMB = "";
+var sess = null, movs = [], usrs = {}, codes = [];
+var fbUrl = DEF_FB, bgLogo = DEF_LOGO, bgLogoImg = "";
+var bankInfo = { acc: "", holder: "", note: "" };
+var curCat = "all", pendingThumbData = "", quickEditThumbData = "";
+var quickEditIdx = -1, rowPickIdx = -1, activePlayIdx = -1, activePlayQual = "1080p";
+var CAT_MAP = { short: "Богино драма", series: "Цуврал", movie: "Бүтэн кино" };
+
+function isAdmin(){ return !!(sess && sess.r === "a"); }
+
+function saveState(){
+  try{
+    var p = movs.filter(function(m){ return m && m.u && String(m.u).indexOf("blob:") !== 0; });
+    localStorage.setItem("k_s", JSON.stringify(sess));
+    localStorage.setItem("k_m", JSON.stringify(p));
+    localStorage.setItem("k_u", JSON.stringify(usrs));
+    localStorage.setItem("k_c", JSON.stringify(codes));
+    localStorage.setItem("k_fb", fbUrl);
+    localStorage.setItem("k_bg", bgLogo);
+    localStorage.setItem("k_bg_img", bgLogoImg);
+    localStorage.setItem("k_bank", JSON.stringify(bankInfo));
+  }catch(e){}
+}
+
+function loadState(){
+  try{
+    sess = JSON.parse(localStorage.getItem("k_s") || "null");
+    movs = JSON.parse(localStorage.getItem("k_m") || "[]");
+    usrs = JSON.parse(localStorage.getItem("k_u") || "{}");
+    codes = JSON.parse(localStorage.getItem("k_c") || "[]");
+    fbUrl = localStorage.getItem("k_fb") || DEF_FB;
+    bgLogo = localStorage.getItem("k_bg") || DEF_LOGO;
+    bgLogoImg = localStorage.getItem("k_bg_img") || "";
+    var b = JSON.parse(localStorage.getItem("k_bank") || "null");
+    if(b) bankInfo = b;
+  }catch(e){}
+  if(!Array.isArray(movs)) movs = [];
+  if(!usrs || typeof usrs !== "object") usrs = {};
+  if(!Array.isArray(codes)) codes = [];
+  movs = movs.filter(function(m){ return m && m.u && String(m.u).indexOf("blob:") !== 0; });
+}
+
+function applyBgLogo(){
+  bgLogo = (bgLogo || DEF_LOGO).trim() || DEF_LOGO;
+  var imgEl = g("bgLogoImg");
+  if(imgEl){
+    if(bgLogoImg){ imgEl.src = bgLogoImg; imgEl.style.display = "block"; }
+    else{ imgEl.removeAttribute("src"); imgEl.style.display = "none"; }
+  }
+  if(g("inBgLogo")) g("inBgLogo").value = bgLogo;
+}
+
+function applyBankInfo(){
+  var acc = (bankInfo && bankInfo.acc) ? String(bankInfo.acc).trim() : "";
+  var holder = (bankInfo && bankInfo.holder) ? String(bankInfo.holder).trim() : "";
+  var note = (bankInfo && bankInfo.note) ? String(bankInfo.note).trim() : "";
+  if(g("boxUserBankInfo")) g("boxUserBankInfo").className = acc ? "bank-card" : "bank-card hide";
+  if(g("lblBankAccount")) g("lblBankAccount").textContent = acc ? ("Данс: " + acc + " (Хаан Банк)") : "";
+  if(g("lblBankHolder")) g("lblBankHolder").textContent = holder ? ("Хүлээн авагч: " + holder) : "";
+  if(g("lblBankNote")) g("lblBankNote").textContent = note;
+  if(g("inBankAcc")) g("inBankAcc").value = acc;
+  if(g("inBankName")) g("inBankName").value = holder;
+  if(g("inBankNote")) g("inBankNote").value = note;
+}
+
+function renderTop(){
+  if(sess){
+    var uObj = sess.r === "u" ? usrs[(sess.n || "").toLowerCase()] : null;
+    g("lblUser").textContent = sess.n + ((uObj && uObj.months) ? (" [" + uObj.months + " сар]") : "");
+    g("bLoginOpen").className = "g hide";
+    g("bLogout").className = "d";
+    g("bToAdmin").className = isAdmin() ? "g" : "g hide";
+  }else{
+    g("lblUser").textContent = "";
+    g("bLoginOpen").className = "g";
+    g("bLogout").className = "d hide";
+    g("bToAdmin").className = "g hide";
+  }
+}
+
+function uiOpenAuth(){ if(g("msgAuth")) g("msgAuth").textContent = ""; applyBankInfo(); if(g("boxAuth")) g("boxAuth").className = "box"; }
+function uiCloseAuth(){ if(g("boxAuth")) g("boxAuth").className = "box hide"; }
+function uiShowHome(){ if(g("boxAdmin")) g("boxAdmin").className = "box hide"; if(g("bToHome")) g("bToHome").className = "d hide"; if(g("boxHome")) g("boxHome").className = "box"; renderHome(); }
+function uiShowAdmin(){ if(!isAdmin()){ uiOpenAuth(); return; } if(g("boxHome")) g("boxHome").className = "box hide"; if(g("boxAdmin")) g("boxAdmin").className = "box"; if(g("bToHome")) g("bToHome").className = "d"; renderAdmin(); }
+function uiLogout(){ sess = null; saveState(); renderTop(); uiShowHome(); }
+
+function uiSetCat(cat){
+  curCat = cat || "all";
+  var btns = g("catBar").querySelectorAll(".cat-btn"), cats = ["all","short","series","movie"];
+  for(var i=0;i<btns.length;i++) btns[i].className = "cat-btn " + (cats[i] === curCat ? "g" : "d");
+  renderHome();
+}
+
+function uiReverse(){ movs.reverse(); saveState(); renderHome(); if(isAdmin()) renderAdmin(); }
+
+function uiMove(idx, dir){
+  var t = idx + dir;
+  if(t < 0 || t >= movs.length) return;
+  var tmp = movs[idx]; movs[idx] = movs[t]; movs[t] = tmp;
+  saveState(); renderHome(); if(isAdmin()) renderAdmin();
+}
+
+function renderHome(){
+  var filtered = [];
+  for(var i=0;i<movs.length;i++) if(curCat === "all" || (movs[i].cat || "short") === curCat) filtered.push({ m: movs[i], idx: i });
+  if(!filtered.length){ g("listHome").innerHTML = "Кино байхгүй байна."; return; }
+  var h = '<div class="movie-grid">';
+  for(var j=0;j<filtered.length;j++){
+    var item = filtered[j], imgSrc = item.m.thumb || DEF_THUMB;
+    h += '<div class="m-card">';
+    if(imgSrc) h += '<img class="m-poster" src="' + imgSrc + '" alt="" onerror="this.style.display=\'none\'">';
+    h += '<div class="m-body"><div><span class="m-title">#' + (item.idx + 1) + ' ' + item.m.t + '</span><span class="m-meta">' + (CAT_MAP[item.m.cat] || "Богино драма") + ' | ' + (item.m.qual || "1080p") + '</span></div>';
+    h += '<div class="m-actions"><button type="button" class="g sm" onclick="uiPlay(' + item.idx + ')">Үзэх</button><div class="ord-btns">';
+    h += '<button type="button" class="d sm" onclick="uiOpenEdit(' + item.idx + ')">Засах</button>';
+    h += '<button type="button" class="d sm" onclick="uiMove(' + item.idx + ',-1)">↑</button>';
+    h += '<button type="button" class="d sm" onclick="uiMove(' + item.idx + ',1)">↓</button>';
+    h += '</div></div></div></div>';
+  }
+  g("listHome").innerHTML = h + '</div>';
+}
+
+function renderAdmin(){
+  g("inFbUrl").value = fbUrl; g("inBgLogo").value = bgLogo; applyBankInfo();
+  var uKeys = Object.keys(usrs), uh = "";
+  for(var u=0;u<uKeys.length;u++) uh += '<div class="row"><span>' + usrs[uKeys[u]].email + '</span><span>' + (usrs[uKeys[u]].months || 0) + ' сар</span></div>';
+  g("listUsers").innerHTML = uh;
+  var ch = "";
+  for(var c=0;c<codes.length;c++) ch += '<div class="row"><div><strong>' + codes[c].code + '</strong><span class="badge-tag">' + (codes[c].aud === "old" ? "Хуучин" : "Шинэ") + '</span><span class="badge-tag">' + codes[c].months + ' сар</span></div><button type="button" class="d sm" onclick="uiUseCode(' + c + ')">Мессеж</button></div>';
+  g("listCodes").innerHTML = ch;
+  if(!movs.length){ g("listAdmin").innerHTML = "Кино байхгүй байна."; return; }
+  var h = "";
+  for(var i=0;i<movs.length;i++){
+    var imgSrc = movs[i].thumb || DEF_THUMB;
+    h += '<div class="row"><div class="m-left">' + (imgSrc ? '<img class="thumb" src="' + imgSrc + '" alt="" onerror="this.style.display=\'none\'">' : '') + '<div><span class="m-title">#' + (i + 1) + ' ' + movs[i].t + '</span><span class="m-meta">' + (CAT_MAP[movs[i].cat] || "Богино драма") + ' | ' + (movs[i].qual || "1080p") + '</span></div></div>';
+    h += '<div class="ord-btns"><button type="button" class="d sm" onclick="uiStartRowThumb(' + i + ')">Зураг</button><button type="button" class="d sm" onclick="uiMove(' + i + ',-1)">↑</button><button type="button" class="d sm" onclick="uiMove(' + i + ',1)">↓</button><button type="button" class="r sm" onclick="uiDelMovie(' + i + ')">Устгах</button></div></div>';
+  }
+  g("listAdmin").innerHTML = h;
+}
+
+function uiDelMovie(i){ movs.splice(i, 1); saveState(); renderAdmin(); renderHome(); }
+function uiStartRowThumb(i){ rowPickIdx = i; g("inRowThumbPicker").click(); }
+
+function extractYoutubeId(url){
+  var u = String(url || "").trim();
+  if(u.indexOf("youtu.be/") > -1) return u.split("youtu.be/")[1].split("?")[0].split("&")[0];
+  if(u.indexOf("v=") > -1) return u.split("v=")[1].split("&")[0];
+  if(u.indexOf("/embed/") > -1) return u.split("/embed/")[1].split("?")[0];
+  if(u.indexOf("/shorts/") > -1) return u.split("/shorts/")[1].split("?")[0];
+  return "";
+}
+
+function smartDetectTitle(raw){
+  var s = String(raw || "").trim();
+  if(!s) return { title: "", qual: "" };
+  var qual = /4k|2160p/i.test(s) ? "4K" : (/1080p|1080/i.test(s) ? "1080p" : (/720p|720/i.test(s) ? "720p" : ""));
+  if(s.indexOf("http") === 0){
+    try{ var p = decodeURIComponent(s.split("#")[0].split("?")[0]).split("/"); s = p[p.length - 1] || p[p.length - 2] || s; }catch(e){}
+  }
+  s = s.replace(/\.(mp4|m3u8|webm|mkv|avi|mov|flv|ts)$/i, "").replace(/[_]+/g, " ").trim();
+  if(s.length > 26) s = s.slice(0, 26).trim();
+  return { title: s || raw.trim(), qual: qual };
+}
+
+function uiDetect(force, srcField){
+  var u = (g("inUrl").value || "").trim(), t = (g("inTitle").value || "").trim();
+  var src = srcField === "title" ? (t || u) : (u || t);
+  if(!src) return;
+  var r = smartDetectTitle(src);
+  if(r.title && (force || !t || srcField === "url")) g("inTitle").value = r.title;
+  if(r.qual) g("selAddQual").value = r.qual;
+  g("autoBadge").textContent = "Танигдлаа" + (r.qual ? " [" + r.qual + "]" : "");
+}
+
+function captureVideoFrame(videoUrl, idx){
+  if(!videoUrl || !movs[idx] || movs[idx].customThumb) return;
+  var yc = extractYoutubeId(videoUrl);
+  if(yc){ movs[idx].thumb = "https://img.youtube.com/vi/" + yc + "/hqdefault.jpg"; saveState(); renderHome(); if(isAdmin()) renderAdmin(); return; }
+  var v = document.createElement("video");
+  v.style.cssText = "position:fixed;left:-9999px;top:-9999px;width:2px;height:2px;opacity:0;pointer-events:none;";
+  v.muted = true; v.playsInline = true; v.preload = "metadata"; v.src = videoUrl;
+  document.body.appendChild(v);
+  var done = false;
+  function end(data){
+    if(done) return; done = true;
+    try{ v.pause(); v.removeAttribute("src"); if(v.parentNode) v.parentNode.removeChild(v); }catch(e){}
+    if(data && movs[idx] && !movs[idx].customThumb){ movs[idx].thumb = data; saveState(); renderHome(); if(isAdmin()) renderAdmin(); }
+  }
+  v.onloadedmetadata = function(){ try{ v.currentTime = Math.min(2, Math.max(0.3, (v.duration || 4) * 0.15)); }catch(e){ end(""); } };
+  v.onseeked = function(){ try{ var c = document.createElement("canvas"); c.width = 260; c.height = 146; c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); end(c.toDataURL("image/jpeg", 0.75)); }catch(e){ end(""); } };
+  v.onerror = function(){ end(""); };
+  setTimeout(function(){ end(""); }, 5000);
+}
+
+function readImg(inp, cb){
+  var f = inp && inp.files && inp.files[0]; if(!f){ cb(""); return; }
+  var r = new FileReader(); r.onload = function(ev){ cb(ev.target.result || ""); }; r.readAsDataURL(f);
+}
+function uiPickAddThumb(inp){ readImg(inp, function(d){ pendingThumbData = d; }); }
+function uiPickEditThumb(inp){ readImg(inp, function(d){ quickEditThumbData = d; }); }
+function uiPickRowThumb(inp){ readImg(inp, function(d){ if(d && rowPickIdx >= 0 && movs[rowPickIdx]){ movs[rowPickIdx].thumb = d; movs[rowPickIdx].customThumb = true; saveState(); renderAdmin(); renderHome(); } inp.value = ""; }); }
+
+function uiHandleFiles(inp){
+  var files = inp && inp.files; if(!files || !files.length) return;
+  var cat = g("selAddCat").value || "short", defQ = g("selAddQual").value || "1080p";
+  for(var i=0;i<files.length;i++){
+    var f = files[i], objUrl = URL.createObjectURL(f), det = smartDetectTitle(f.name), q = det.qual || defQ, qm = {};
+    qm[q] = objUrl;
+    movs.unshift({ t: det.title || f.name, u: objUrl, cat: cat, qual: q, qUrls: qm, thumb: DEF_THUMB, local: true });
+    captureVideoFrame(objUrl, 0);
+  }
+  inp.value = ""; saveState(); renderAdmin(); renderHome();
+}
+
+function uiAddMovie(){
+  uiDetect(false, "url");
+  var t = (g("inTitle").value || "").trim(), u = (g("inUrl").value || "").trim();
+  if(!t || !u){ g("msgAdmin").textContent = "Нэр болон холбоос оруулна уу."; return; }
+  var thumb = DEF_THUMB, custom = false;
+  if(pendingThumbData){ thumb = pendingThumbData; custom = true; }
+  else if(g("inThumbUrl").value.trim()){ thumb = g("inThumbUrl").value.trim(); custom = true; }
+  var qm = {};
+  if(g("inQ720").value.trim()) qm["720p"] = g("inQ720").value.trim();
+  if(g("inQ1080").value.trim()) qm["1080p"] = g("inQ1080").value.trim();
+  if(g("inQ4K").value.trim()) qm["4K"] = g("inQ4K").value.trim();
+  movs.unshift({ t: t, u: u, cat: g("selAddCat").value || "short", qual: g("selAddQual").value || "1080p", qUrls: qm, thumb: thumb, customThumb: custom });
+  saveState(); renderAdmin(); renderHome();
+  if(!custom) captureVideoFrame(u, 0);
+  g("inTitle").value = ""; g("inUrl").value = ""; g("inThumbUrl").value = ""; g("inThumbFile").value = ""; pendingThumbData = "";
+  g("msgAdmin").textContent = "Кино нэмэгдлээ.";
+}
+
+function uiRegrabThumbs(){ for(var i=0;i<movs.length;i++) captureVideoFrame(movs[i].u, i); }
+
+function uiAddBulk50(){
+  var raw = (g("txtBulkUrls").value || "").trim(); if(!raw) return;
+  var lines = raw.split(/\r?\n/), cat = g("selAddCat").value || "short", defQ = g("selAddQual").value || "1080p", added = 0;
+  for(var i=0;i<lines.length && added<50;i++){
+    var u = lines[i].trim(); if(!u) continue;
+    var det = smartDetectTitle(u), q = det.qual || defQ, qm = {}; qm[q] = u;
+    movs.push({ t: det.title || ("Кино #" + (i+1)), u: u, cat: cat, qual: q, qUrls: qm, thumb: DEF_THUMB, customThumb: false });
+    captureVideoFrame(u, movs.length - 1); added++;
+  }
+  saveState(); renderAdmin(); renderHome(); g("msgBulk50").textContent = "+" + added + " кино нэмэгдлээ.";
+}
+
+function uiOpenEdit(idx){
+  var m = movs[idx]; if(!m) return;
+  quickEditIdx = idx; quickEditThumbData = ""; var qm = m.qUrls || {};
+  g("inEditTitle").value = m.t || ""; g("inEditThumbUrl").value = (m.thumb && String(m.thumb).indexOf("data:image/") !== 0) ? m.thumb : "";
+  g("inEditQ720").value = qm["720p"] || ""; g("inEditQ1080").value = qm["1080p"] || ""; g("inEditQ4K").value = qm["4K"] || "";
+  g("boxQuickEdit").className = "edit-box";
+}
+
+function uiSaveQuickEdit(){
+  if(quickEditIdx < 0 || !movs[quickEditIdx]) return;
+  var m = movs[quickEditIdx], t = (g("inEditTitle").value || "").trim(), tu = (g("inEditThumbUrl").value || "").trim();
+  if(t) m.t = t;
+  if(quickEditThumbData){ m.thumb = quickEditThumbData; m.customThumb = true; }
+  else if(tu){ m.thumb = tu; m.customThumb = true; }
+  var qm = {};
+  if(g("inEditQ720").value.trim()) qm["720p"] = g("inEditQ720").value.trim();
+  if(g("inEditQ1080").value.trim()) qm["1080p"] = g("inEditQ1080").value.trim();
+  if(g("inEditQ4K").value.trim()) qm["4K"] = g("inEditQ4K").value.trim();
+  m.qUrls = qm; saveState(); uiCancelQuickEdit(); renderHome(); if(isAdmin()) renderAdmin();
+}
+function uiCancelQuickEdit(){ g("boxQuickEdit").className = "edit-box hide"; quickEditIdx = -1; }
+
+function uiPlay(idx, forceQ){
+  var m = movs[idx]; if(!m) return;
+  activePlayIdx = idx; activePlayQual = forceQ || m.qual || "1080p";
+  g("playName").textContent = m.t + " (" + activePlayQual + ")";
+  g("boxPlay").className = "box";
+  var qs = ["720p", "1080p", "4K"], qh = "";
+  for(var i=0;i<qs.length;i++) qh += '<button type="button" class="sm ' + (qs[i] === activePlayQual ? "g" : "d") + '" onclick="uiPlay(' + idx + ',\'' + qs[i] + '\')">' + qs[i] + '</button>';
+  g("qualBar").innerHTML = qh;
+  var u = (m.qUrls && m.qUrls[activePlayQual]) ? m.qUrls[activePlayQual] : m.u, yc = extractYoutubeId(u);
+  var inner = '<div class="player-wrap"><div class="player-logo">' + bgLogo +
